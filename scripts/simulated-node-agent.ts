@@ -3,53 +3,45 @@ import axios from 'axios';
 /**
  * Simulated Device Node Script
  *
- * 1. Authenticates against the deployed API via POST /v2/auth/login (or fallback register).
+ * 1. Authenticates against the target API via POST /v2/auth/login with explicit credentials.
  * 2. Registers a new simulated edge node via POST /v2/nodes/.
  * 3. Continuously streams resource usage heartbeats to POST /v2/nodes/:id/heartbeat.
  */
 
-const API_BASE_URL = process.env.API_BASE_URL || 'https://edge-cloud-orchestrator-production.up.railway.app';
-const HEARTBEAT_INTERVAL_MS = parseInt(process.env.HEARTBEAT_INTERVAL_MS || '3000', 10);
+const API_BASE_URL = process.env.API_BASE_URL;
+if (!API_BASE_URL) {
+  throw new Error('API_BASE_URL environment variable is required');
+}
 
-const DEMO_CREDENTIALS = [
-  { email: 'admin@demo-org.com', password: 'Admin123!' },
-  { email: 'admin@edge-cloud.io', password: 'AdminPassword123!' },
-];
+const AGENT_EMAIL = process.env.AGENT_EMAIL;
+if (!AGENT_EMAIL) {
+  throw new Error('AGENT_EMAIL environment variable is required');
+}
+
+const AGENT_PASSWORD = process.env.AGENT_PASSWORD;
+if (!AGENT_PASSWORD) {
+  throw new Error('AGENT_PASSWORD environment variable is required');
+}
+
+const HEARTBEAT_INTERVAL_MS = parseInt(process.env.HEARTBEAT_INTERVAL_MS || '3000', 10);
 
 async function getAuthToken(): Promise<string> {
   console.log(`🔐 Authenticating with API server at ${API_BASE_URL}...`);
 
-  for (const cred of DEMO_CREDENTIALS) {
-    try {
-      const res = await axios.post(`${API_BASE_URL}/v2/auth/login`, cred);
-      if (res.data?.token) {
-        console.log(`✅ Authentication successful as ${cred.email}`);
-        return res.data.token;
-      }
-    } catch {
-      // Try next credential
-    }
-  }
-
-  // Fallback: Register a fresh agent user
-  const randomSuffix = Math.floor(Math.random() * 10000);
-  const agentUser = {
-    email: `agent${randomSuffix}@edge-cloud.io`,
-    password: `AgentPassword123!`,
-    name: `Simulated Agent`,
-  };
-
   try {
-    console.log(`🔑 Creating temporary agent user: ${agentUser.email}...`);
-    const regRes = await axios.post(`${API_BASE_URL}/v2/auth/register`, agentUser);
-    if (regRes.data?.token) {
-      console.log(`✅ Registered & Authenticated as ${agentUser.email}`);
-      return regRes.data.token;
+    const res = await axios.post(`${API_BASE_URL}/v2/auth/login`, {
+      email: AGENT_EMAIL,
+      password: AGENT_PASSWORD,
+    });
+    const token = res.data?.accessToken || res.data?.token;
+    if (token) {
+      console.log(`✅ Authentication successful as ${AGENT_EMAIL}`);
+      return token;
     }
   } catch (err: any) {
-    console.error('❌ Failed to authenticate or register user:');
+    console.error('❌ Failed to authenticate user:');
     console.error('Error Details:', err.response?.data?.error || err.response?.data || err.message);
-    process.exit(1);
+    throw new Error(`Authentication failed for ${AGENT_EMAIL}: ${err.message}`);
   }
 
   throw new Error('Could not obtain auth token from API');
@@ -71,7 +63,7 @@ async function runSimulatedNodeAgent() {
 
   const randomNodeId = Math.floor(Math.random() * 10000);
   const nodePayload = {
-    name: `railway-sim-node-${randomNodeId}`,
+    name: `sim-node-${randomNodeId}`,
     location: 'Frankfurt, DE',
     region: 'eu-central-1',
     ipAddress: '198.51.100.45', // RFC 5737 valid public IPv4 format
@@ -97,9 +89,9 @@ async function runSimulatedNodeAgent() {
     console.log(JSON.stringify(regRes.data, null, 2));
 
     nodeId = regRes.data.id;
-    console.log(`\n✅ Registration Verified on Railway Production! Node ID: ${nodeId}`);
+    console.log(`\n✅ Registration Verified! Node ID: ${nodeId}`);
   } catch (error: any) {
-    console.error(`\n❌ Node registration failed on production server:`, error.response?.data || error.message);
+    console.error(`\n❌ Node registration failed on server:`, error.response?.data || error.message);
     process.exit(1);
   }
 
@@ -129,11 +121,11 @@ async function runSimulatedNodeAgent() {
       );
 
       console.log(
-        `💓 [Heartbeat #${heartbeatCount}] Node ID: ${nodeId} | Railway Status: 200 OK (${JSON.stringify(hbRes.data)}) | CPU: ${cpuUsage}% | MEM: ${memoryUsage}% | Tasks: ${activeTasks}`
+        `💓 [Heartbeat #${heartbeatCount}] Node ID: ${nodeId} | Status: 200 OK (${JSON.stringify(hbRes.data)}) | CPU: ${cpuUsage}% | MEM: ${memoryUsage}% | Tasks: ${activeTasks}`
       );
 
       if (heartbeatCount >= 5) {
-        console.log('\n✨ Successfully transmitted 5 live heartbeats to Railway backend! Stationing agent in active state.');
+        console.log('\n✨ Successfully transmitted 5 live heartbeats to backend! Stationing agent in active state.');
       }
     } catch (error: any) {
       console.error(`⚠️ Heartbeat #${heartbeatCount} failed:`, error.response?.data || error.message);
