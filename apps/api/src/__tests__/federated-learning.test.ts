@@ -1,5 +1,5 @@
 import fastify from 'fastify';
-import { generateTestToken, TEST_JWT_SECRET } from './helpers/token-factory.js';
+import { generateTestToken } from './helpers/token-factory.js';
 
 vi.hoisted(() => {
   process.env.JWT_SECRET = 'a'.repeat(32);
@@ -96,11 +96,6 @@ describe('Federated Learning Endpoints Integration', () => {
     app.decorate('modelStorage', mockModelStorage);
     app.decorate('taskScheduler', mockTaskScheduler);
 
-    await app.register(import('@fastify/jwt'), {
-      secret: TEST_JWT_SECRET,
-      issuer: 'edge-cloud-orchestrator',
-      audience: 'edge-cloud-clients',
-    });
     await app.register(import('@fastify/rate-limit'), {
       max: 100,
       timeWindow: 60000,

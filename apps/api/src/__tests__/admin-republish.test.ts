@@ -1,5 +1,5 @@
 import fastify from 'fastify';
-import { generateTestToken, TEST_JWT_SECRET } from './helpers/token-factory.js';
+import { generateTestToken } from './helpers/token-factory.js';
 
 vi.hoisted(() => {
   process.env.JWT_SECRET = 'a'.repeat(32);
@@ -86,11 +86,6 @@ describe('Admin Republish Integration', () => {
     app.decorate('prisma', mockPrisma);
     app.decorate('redis', { ping: vi.fn().mockResolvedValue('PONG') });
 
-    await app.register(import('@fastify/jwt'), {
-      secret: TEST_JWT_SECRET,
-      issuer: 'edge-cloud-orchestrator',
-      audience: 'edge-cloud-clients',
-    });
     await app.register(import('@fastify/rate-limit'), {
       max: 100,
       timeWindow: 60000,

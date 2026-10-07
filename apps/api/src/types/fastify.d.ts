@@ -3,7 +3,7 @@
 // ============================================================================
 //
 // This file provides proper TypeScript support for:
-// - @fastify/jwt payload typing
+// - UserPayload request typing
 // - Custom FastifyInstance decorations
 // - Zod schema integration
 // - Typed request/reply objects
@@ -38,20 +38,7 @@ export interface UserPayload {
   aud?: string;
 }
 
-// ============================================================================
-// JWT Types (extends @fastify/jwt)
-// ============================================================================
 
-declare module '@fastify/jwt' {
-  // This tells @fastify/jwt what type to expect for JWT payloads
-  // It affects fastify.jwt.sign() and fastify.jwt.verify()
-  interface FastifyJWT {
-    // Payload type when signing
-    payload: UserPayload;
-    // Payload type after verification (same as payload in this case)
-    user: UserPayload;
-  }
-}
 
 // ============================================================================
 // Fastify Instance Extensions
@@ -106,8 +93,6 @@ declare module 'fastify' {
     /**
      * Authenticated user payload.
      * Populated by fastify.authenticate() middleware.
-     *
-     * Type is narrowed from @fastify/jwt's FastifyJWT interface.
      */
     user: UserPayload;
     tPrisma: PrismaClient;

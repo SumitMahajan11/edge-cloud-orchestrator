@@ -1,5 +1,5 @@
 import fastify from 'fastify';
-import { generateTestToken, TEST_JWT_SECRET } from './helpers/token-factory.js';
+import { generateTestToken } from './helpers/token-factory.js';
 
 vi.hoisted(() => {
   process.env.JWT_SECRET = 'a'.repeat(32);
@@ -84,7 +84,6 @@ describe('Carbon Endpoints Integration', () => {
     app.decorate('prisma', { $disconnect: vi.fn() });
     app.decorate('taskScheduler', mockTaskScheduler);
 
-    await app.register(import('@fastify/jwt'), { secret: TEST_JWT_SECRET });
     await app.register(import('@fastify/rate-limit'), {
       max: 100,
       timeWindow: 60000,

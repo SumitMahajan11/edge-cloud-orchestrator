@@ -59,7 +59,6 @@ process.on('unhandledRejection', (reason: any) => {
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
-import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import staticPlugin from '@fastify/static';
 import websocket from '@fastify/websocket';
@@ -342,18 +341,9 @@ async function registerPlugins() {
   });
 
   const jwtSecret = (await secretManager.getSecret('JWT_SECRET')) || '';
-  const jwtExpiresIn =
-    (await secretManager.getSecret('JWT_EXPIRES_IN')) || '15m';
 
   await app.register(cookie, {
     secret: jwtSecret,
-  });
-
-  await app.register(jwt, {
-    secret: jwtSecret,
-    sign: {
-      expiresIn: jwtExpiresIn,
-    },
   });
 
   const rateLimitWindow = parseInt(

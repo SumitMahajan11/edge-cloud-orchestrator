@@ -178,8 +178,6 @@ describe('Granular RBAC Authorization Suite', () => {
     });
     app.decorate('apiKeyService', { validateApiKey: vi.fn() });
 
-    await app.register(import('@fastify/jwt'), { secret: JWT_SECRET });
-
     const { authenticate, requirePermission, requireRole } =
       await import('../../middleware/auth.middleware.js');
     app.decorate('authenticate', authenticate);
