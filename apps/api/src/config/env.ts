@@ -13,6 +13,12 @@ const envSchema = baseEnvSchema.extend({
   HOST: z.string().default('0.0.0.0'),
   LOG_FORMAT: z.enum(['pretty', 'json']).default('pretty'),
   TRUST_PROXY: z.string().optional(),
+  TRUST_PROXY_HOPS: z
+    .union([
+      z.number().int().min(0).max(3),
+      z.string().min(1, 'TRUST_PROXY_HOPS cannot be empty').pipe(z.coerce.number().int().min(0).max(3)),
+    ])
+    .optional(),
 
   // --- Database Configuration ---
   DATABASE_URL: z.string(),
