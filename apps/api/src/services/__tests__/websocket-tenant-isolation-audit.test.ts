@@ -8,6 +8,8 @@ const TEST_SECRET = 'a'.repeat(32);
 vi.mock('../../config/env', () => ({
   env: {
     JWT_SECRET: 'a'.repeat(32),
+    JWT_ISSUER: 'edge-cloud-orchestrator',
+    JWT_AUDIENCE: 'edge-cloud-clients',
     NODE_ENV: 'test',
     REDIS_URL: 'redis://localhost:6379',
   },
@@ -39,6 +41,13 @@ describe('WebSocket Tenant Isolation Audit', () => {
     wsManager = new WebSocketManager(mockLogger, mockRedis);
   });
 
+  const signTestToken = (payload: object) =>
+    jwt.sign(payload, TEST_SECRET, {
+      issuer: 'edge-cloud-orchestrator',
+      audience: 'edge-cloud-clients',
+      algorithm: 'HS256',
+    });
+
   const createMockWs = () => ({
     on: vi.fn(),
     send: vi.fn(),
@@ -65,17 +74,15 @@ describe('WebSocket Tenant Isolation Audit', () => {
     const tenantBUuid = '77f722a4-df83-4903-b09e-7119e83fe848';
 
     // Client A — admin for Tenant A, subscribed to '*'
-    const tokenA = jwt.sign(
-      { id: 'admin-a', tenantId: tenantAUuid, role: 'ADMIN' },
-      TEST_SECRET
+    const tokenA = signTestToken(
+      { id: 'admin-a', tenantId: tenantAUuid, role: 'ADMIN' }
     );
     const mockWsA = createMockWs();
     await wsManager.handleConnection(mockWsA as any, createMockReq(tokenA) as any);
 
     // Client B — admin for Tenant B, also subscribed to '*'
-    const tokenB = jwt.sign(
-      { id: 'admin-b', tenantId: tenantBUuid, role: 'ADMIN' },
-      TEST_SECRET
+    const tokenB = signTestToken(
+      { id: 'admin-b', tenantId: tenantBUuid, role: 'ADMIN' }
     );
     const mockWsB = createMockWs();
     await wsManager.handleConnection(mockWsB as any, createMockReq(tokenB) as any);
@@ -129,17 +136,15 @@ describe('WebSocket Tenant Isolation Audit', () => {
     const tenantBUuid = '77f722a4-df83-4903-b09e-7119e83fe848';
 
     // Client A — admin for Tenant A, subscribed to '*'
-    const tokenA = jwt.sign(
-      { id: 'admin-a', tenantId: tenantAUuid, role: 'ADMIN' },
-      TEST_SECRET
+    const tokenA = signTestToken(
+      { id: 'admin-a', tenantId: tenantAUuid, role: 'ADMIN' }
     );
     const mockWsA = createMockWs();
     await wsManager.handleConnection(mockWsA as any, createMockReq(tokenA) as any);
 
     // Client B — admin for Tenant B, subscribed to '*'
-    const tokenB = jwt.sign(
-      { id: 'admin-b', tenantId: tenantBUuid, role: 'ADMIN' },
-      TEST_SECRET
+    const tokenB = signTestToken(
+      { id: 'admin-b', tenantId: tenantBUuid, role: 'ADMIN' }
     );
     const mockWsB = createMockWs();
     await wsManager.handleConnection(mockWsB as any, createMockReq(tokenB) as any);
