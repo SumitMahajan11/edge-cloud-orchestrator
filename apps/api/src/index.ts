@@ -8,6 +8,7 @@ import '@fastify/swagger';
 import { initTracing } from '@edgecloud/observability';
 initTracing('api', process.env.npm_package_version || '1.0.0');
 import { env } from './config/env';
+import { resolveTrustProxy } from './config/trust-proxy';
 import {
   initTelemetry,
   createLogger,
@@ -115,7 +116,11 @@ const isDevelopment = env.NODE_ENV !== 'production';
 // Fastify instance
 const app = Fastify({
   logger: false,
-  trustProxy: env.TRUST_PROXY_HOPS !== undefined ? env.TRUST_PROXY_HOPS : (env.TRUST_PROXY || (isDevelopment ? true : false)),
+  trustProxy: resolveTrustProxy(
+    env.TRUST_PROXY_HOPS,
+    env.TRUST_PROXY,
+    isDevelopment,
+  ),
   pluginTimeout: API_CONSTANTS.PLUGIN_TIMEOUT_MS,
   bodyLimit: API_CONSTANTS.BODY_LIMIT_BYTES,
 });
