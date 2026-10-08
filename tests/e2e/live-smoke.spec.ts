@@ -69,6 +69,8 @@ test.describe('Live Production Smoke & Integrity Test', () => {
       });
     });
 
+
+
     // 1. Initial Authentication Step
     console.log(`\n[Auth] Navigating to ${BASE_URL}/login...`);
     await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle', timeout: 30000 });
@@ -312,7 +314,8 @@ test.describe('Live Production Smoke & Integrity Test', () => {
     // Print Report Table
     console.log('\n================ LIVE DEPLOYMENT INTEGRITY REPORT ================');
     console.log(`Audited Base URL: ${BASE_URL}`);
-    console.log(`WebSocket Endpoint: ${wsUrl} | Frames Received: ${wsFramesReceived} | Frames Sent: ${wsFramesSent}\n`);
+    const maskedWsUrl = wsUrl ? wsUrl.replace(/([?&]token=)[^&]+/g, '$1[MASKED]') : 'N/A';
+    console.log(`WebSocket Endpoint: ${maskedWsUrl} | Frames Received: ${wsFramesReceived} | Frames Sent: ${wsFramesSent}\n`);
     console.log('| Page | HTTP Status | State | Console Errors | Failed Requests | Asserted Notes |');
     console.log('| :--- | :--- | :--- | :--- | :--- | :--- |');
     for (const r of results) {
