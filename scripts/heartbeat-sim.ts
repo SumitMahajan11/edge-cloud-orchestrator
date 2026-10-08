@@ -54,7 +54,10 @@ const SIMULATED_NODES: SimulatedNodeConfig[] = [
 ];
 
 async function getCredentials(): Promise<{ email: string; pass: string; baseUrl: string }> {
-  const baseUrl = process.env.API_BASE_URL || 'https://edge-cloud-orchestrator.onrender.com';
+  const baseUrl = process.env.API_BASE_URL;
+  if (!baseUrl) {
+    throw new Error('API_BASE_URL environment variable is required');
+  }
   let email = process.env.SMOKE_EMAIL || process.env.ADMIN_EMAIL;
   let pass = process.env.SMOKE_PASSWORD || process.env.ADMIN_PASSWORD;
 

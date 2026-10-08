@@ -1,4 +1,7 @@
-const API_BASE_URL = process.env.API_BASE_URL || 'https://edge-cloud-orchestrator-production.up.railway.app';
+const API_BASE_URL = process.env.API_BASE_URL;
+if (!API_BASE_URL) {
+  throw new Error('API_BASE_URL environment variable is required');
+}
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 
