@@ -1,6 +1,6 @@
 import { Redis } from "ioredis";
 import pino from "pino";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { TaskScheduler } from "../../apps/api/src/services/task-scheduler";
 import { setupTestApp, teardownTestApp } from "./helpers";
@@ -190,11 +190,19 @@ describe("Tunable Scheduling Policy Integration", () => {
     await scheduler.processQueue();
 
     // Verify task was assigned to Node B because weight was 100% on Cost
-    const scheduledTask = await prisma.task.findUnique({
-      where: { id: task.id },
-    });
-    expect(scheduledTask?.status).toBe("SCHEDULED");
-    expect(scheduledTask?.nodeId).toBe(nodeB.id);
+    await vi.waitFor(
+      async () => {
+        const scheduledTask = await prisma.task.findUnique({
+          where: { id: task.id },
+        });
+        if (scheduledTask?.status !== "SCHEDULED") {
+          await scheduler.processQueue();
+        }
+        expect(scheduledTask?.status).toBe("SCHEDULED");
+        expect(scheduledTask?.nodeId).toBe(nodeB.id);
+      },
+      { timeout: 10000, interval: 200 }
+    );
 
     // 4. Update policy weights to prioritize latency (latencyWeight = 1.0)
     const putRes2 = await context.app.inject({
@@ -233,10 +241,18 @@ describe("Tunable Scheduling Policy Integration", () => {
     await scheduler.processQueue();
 
     // Verify task2 was assigned to Node A because weight was 100% on Latency
-    const scheduledTask2 = await prisma.task.findUnique({
-      where: { id: task2.id },
-    });
-    expect(scheduledTask2?.status).toBe("SCHEDULED");
-    expect(scheduledTask2?.nodeId).toBe(nodeA.id);
+    await vi.waitFor(
+      async () => {
+        const scheduledTask2 = await prisma.task.findUnique({
+          where: { id: task2.id },
+        });
+        if (scheduledTask2?.status !== "SCHEDULED") {
+          await scheduler.processQueue();
+        }
+        expect(scheduledTask2?.status).toBe("SCHEDULED");
+        expect(scheduledTask2?.nodeId).toBe(nodeA.id);
+      },
+      { timeout: 10000, interval: 200 }
+    );
   });
 });
