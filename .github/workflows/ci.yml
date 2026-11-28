@@ -62,6 +62,12 @@ jobs:
           pnpm --filter @edgecloud/api exec prisma generate
           pnpm run typecheck
 
+      - name: Build workspace packages
+        run: pnpm --filter "./packages/**" build
+
+      - name: Generate integration test Prisma client
+        run: pnpm exec prisma generate --schema=tests/integration/client/schema.prisma
+
       - name: 3. Unit tests (all packages, with coverage)
         run: pnpm run test --coverage
         env:
