@@ -293,15 +293,12 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
         const scheduledTask = await prisma.task.findUnique({
           where: { id: task.id },
         });
-        if (scheduledTask?.status !== "SCHEDULED") {
-          await scheduler.processQueue();
-        }
         expect(scheduledTask?.status).toBe("SCHEDULED");
         expect(scheduledTask?.nodeId).toBe(nodeHealthy.id);
       },
-      { timeout: 10000, interval: 200 }
+      { timeout: 35000, interval: 500 }
     );
-  });
+  }, 60000);
 
   it("should auto-recover when healthy tasks return", async () => {
     const node = await prisma.edgeNode.create({

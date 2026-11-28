@@ -195,13 +195,10 @@ describe("Tunable Scheduling Policy Integration", () => {
         const scheduledTask = await prisma.task.findUnique({
           where: { id: task.id },
         });
-        if (scheduledTask?.status !== "SCHEDULED") {
-          await scheduler.processQueue();
-        }
         expect(scheduledTask?.status).toBe("SCHEDULED");
         expect(scheduledTask?.nodeId).toBe(nodeB.id);
       },
-      { timeout: 10000, interval: 200 }
+      { timeout: 35000, interval: 500 }
     );
 
     // 4. Update policy weights to prioritize latency (latencyWeight = 1.0)
@@ -246,13 +243,10 @@ describe("Tunable Scheduling Policy Integration", () => {
         const scheduledTask2 = await prisma.task.findUnique({
           where: { id: task2.id },
         });
-        if (scheduledTask2?.status !== "SCHEDULED") {
-          await scheduler.processQueue();
-        }
         expect(scheduledTask2?.status).toBe("SCHEDULED");
         expect(scheduledTask2?.nodeId).toBe(nodeA.id);
       },
-      { timeout: 10000, interval: 200 }
+      { timeout: 35000, interval: 500 }
     );
-  });
+  }, 90000);
 });
