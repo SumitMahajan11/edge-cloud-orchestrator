@@ -89,9 +89,9 @@ If you want to understand *why* the system is designed this way, review the Arch
 
 Ready to dive into the code? Start with these primary entry points:
 
-- **The Core Scheduler Engine**: [task-scheduler.ts](file:///d:/Projects/Cloud1/edge-cloud-orchestrator/apps/api/src/services/task-scheduler.ts)
-- **Task Admission Routes**: [tasks.ts](file:///d:/Projects/Cloud1/edge-cloud-orchestrator/apps/api/src/routes/tasks.ts)
-- **Node Heartbeats & Registry Routes**: [nodes.ts](file:///d:/Projects/Cloud1/edge-cloud-orchestrator/apps/api/src/routes/nodes.ts)
-- **Edge Agent Main Loop**: [agent.rs](file:///d:/Projects/Cloud1/edge-cloud-orchestrator/apps/agent/src/agent.rs)
-- **ABAC Engine**: [abac.ts](file:///d:/Projects/Cloud1/edge-cloud-orchestrator/packages/security/src/abac.ts)
-- **mTLS Logic**: [mtls.ts](file:///d:/Projects/Cloud1/edge-cloud-orchestrator/packages/security/src/mtls.ts)
+- **The Core Scheduler Engine**: [task-scheduler.ts](apps/api/src/services/task-scheduler.ts)
+- **Task Admission Routes**: [tasks.ts](apps/api/src/routes/tasks.ts)
+- **Node Heartbeats & Registry Routes**: [nodes.ts](apps/api/src/routes/nodes.ts)
+- **Edge Agent Main Loop**: [agent.rs](apps/agent/src/agent.rs)
+- **ABAC Engine**: [abac.ts](packages/security/src/abac.ts)
+- **mTLS Logic**: [mtls.ts](packages/security/src/mtls.ts)
