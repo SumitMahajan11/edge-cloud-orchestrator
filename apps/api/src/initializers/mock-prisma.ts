@@ -504,12 +504,12 @@ function createMockModelStore<T extends { id: string }>(storeName: string) {
   };
 }
 
-// Seed default admin user for development (matches real seed credentials)
-// Password: Admin123!
+// Seed default admin user for development test mock
+// Password: mock-test-admin-only-password
 mockUsers.set('user-admin-seed', {
   id: 'user-admin-seed',
   email: 'admin@demo-org.com',
-  passwordHash: bcrypt.hashSync('Admin123!', 10),
+  passwordHash: bcrypt.hashSync('mock-test-admin-only-password', 10),
   name: 'Admin User',
   role: 'ADMIN',
   isActive: true,
@@ -522,11 +522,11 @@ mockUsers.set('user-admin-seed', {
   tenantUsers: [{ tenantId: 'tenant-demo-org', userId: 'user-admin-seed', role: 'ADMIN' }],
 } as any);
 
-// Also seed a regular user for testing
+// Also seed a regular user for test mock
 mockUsers.set('user-user1-seed', {
   id: 'user-user1-seed',
   email: 'user1@demo-org.com',
-  passwordHash: bcrypt.hashSync('Password123!', 10),
+  passwordHash: bcrypt.hashSync('mock-test-user-only-password', 10),
   name: 'User One',
   role: 'VIEWER',
   isActive: true,

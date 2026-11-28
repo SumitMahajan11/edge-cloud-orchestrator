@@ -42,15 +42,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoLogin = async () => {
-    clearError();
-    setEmail("admin@demo-org.com");
-    setPassword("Admin123!");
-    const result = await login("admin@demo-org.com", "Admin123!");
-    if (result) {
-      router.push("/");
-    }
-  };
 
   if (user) {
     return null; // Will redirect
@@ -227,16 +218,7 @@ export default function LoginPage() {
                 )}
               </button>
 
-              {isLogin && (
-                <button
-                  type="button"
-                  onClick={handleDemoLogin}
-                  disabled={isLoading}
-                  className="w-full py-2 bg-secondary/50 hover:bg-secondary/80 border border-border/80 text-foreground font-medium rounded-lg transition-all disabled:opacity-50 flex items-center justify-center text-sm"
-                >
-                  Quick Sign In (Demo Admin)
-                </button>
-              )}
+
             </div>
           </form>
         </div>

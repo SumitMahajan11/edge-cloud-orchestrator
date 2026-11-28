@@ -3,9 +3,14 @@ import axios from 'axios';
 async function run() {
   try {
     console.log('Logging in...');
+    const password = process.env.ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD;
+    if (!password) {
+      throw new Error('ADMIN_PASSWORD (or SEED_ADMIN_PASSWORD) environment variable is required');
+    }
+    const email = process.env.ADMIN_EMAIL || 'admin@demo-org.com';
     const loginRes = await axios.post('http://localhost:3090/v2/auth/login', {
-      email: 'admin@demo-org.com',
-      password: 'Admin123!'
+      email,
+      password,
     });
     const token = loginRes.data.accessToken;
     console.log('Login successful! Token:', token ? 'Got token' : 'No token');

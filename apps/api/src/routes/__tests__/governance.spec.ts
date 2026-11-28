@@ -108,8 +108,6 @@ describe('Governance Analytics Routes', () => {
       ping: vi.fn().mockResolvedValue('PONG'),
     });
 
-    await app.register(import('@fastify/jwt'), { secret: JWT_SECRET });
-
     const { authenticate, requirePermission, requireRole } =
       await import('../../middleware/auth.middleware.js');
     app.decorate('authenticate', authenticate);

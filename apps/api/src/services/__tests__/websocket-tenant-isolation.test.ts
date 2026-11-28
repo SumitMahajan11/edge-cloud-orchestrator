@@ -9,6 +9,8 @@ const TEST_SECRET = 'a'.repeat(32);
 vi.mock('../../config/env', () => ({
   env: {
     JWT_SECRET: 'a'.repeat(32),
+    JWT_ISSUER: 'edge-cloud-orchestrator',
+    JWT_AUDIENCE: 'edge-cloud-clients',
     NODE_ENV: 'test',
     REDIS_URL: 'redis://localhost:6379',
   },
@@ -40,6 +42,13 @@ describe('WebSocket Manager Tenant Isolation', () => {
     wsManager = new WebSocketManager(mockLogger, mockRedis);
   });
 
+  const signTestToken = (payload: object) =>
+    jwt.sign(payload, TEST_SECRET, {
+      issuer: 'edge-cloud-orchestrator',
+      audience: 'edge-cloud-clients',
+      algorithm: 'HS256',
+    });
+
   const createMockWs = () => ({
     on: vi.fn(),
     send: vi.fn(),
@@ -55,10 +64,7 @@ describe('WebSocket Manager Tenant Isolation', () => {
 
   it('should automatically subscribe user to their tenant-scoped channels locally', async () => {
     const tenantId = 'tenant-a';
-    const token = jwt.sign(
-      { id: 'user-1', tenantId, role: 'USER' },
-      TEST_SECRET,
-    );
+    const token = signTestToken({ id: 'user-1', tenantId, role: 'USER' });
     const mockWs = createMockWs();
     const mockReq = createMockReq(token);
 
@@ -75,7 +81,7 @@ describe('WebSocket Manager Tenant Isolation', () => {
   });
 
   it('should allow SUPER_ADMIN to have wildcard local subscription', async () => {
-    const token = jwt.sign({ id: 'admin-1', role: 'SUPER_ADMIN' }, TEST_SECRET);
+    const token = signTestToken({ id: 'admin-1', role: 'SUPER_ADMIN' });
     const mockWs = createMockWs();
     const mockReq = createMockReq(token);
 
@@ -90,10 +96,7 @@ describe('WebSocket Manager Tenant Isolation', () => {
   it('should prevent Tenant A from subscribing to Tenant B channels', async () => {
     const tenantIdA = 'tenant-a';
     const tenantIdB = 'tenant-b';
-    const token = jwt.sign(
-      { id: 'user-1', tenantId: tenantIdA, role: 'USER' },
-      TEST_SECRET,
-    );
+    const token = signTestToken({ id: 'user-1', tenantId: tenantIdA, role: 'USER' });
     const mockWs = createMockWs();
     const mockReq = createMockReq(token);
 
@@ -111,10 +114,7 @@ describe('WebSocket Manager Tenant Isolation', () => {
 
   it('should allow Tenant A to subscribe to their own channels', async () => {
     const tenantIdA = 'tenant-a';
-    const token = jwt.sign(
-      { id: 'user-1', tenantId: tenantIdA, role: 'USER' },
-      TEST_SECRET,
-    );
+    const token = signTestToken({ id: 'user-1', tenantId: tenantIdA, role: 'USER' });
     const mockWs = createMockWs();
     const mockReq = createMockReq(token);
 
@@ -143,7 +143,7 @@ describe('WebSocket Manager Tenant Isolation', () => {
   });
 
   it('should reject connections without tenantId (unless SUPER_ADMIN)', async () => {
-    const token = jwt.sign({ id: 'user-1', role: 'USER' }, TEST_SECRET);
+    const token = signTestToken({ id: 'user-1', role: 'USER' });
     const mockWs = createMockWs();
     const mockReq = createMockReq(token);
 

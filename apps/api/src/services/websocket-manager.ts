@@ -217,7 +217,11 @@ export class WebSocketManager {
 
     try {
       // Verify JWT using the same secret as the REST auth plugin
-      const decoded = jwt.verify(token, getJwtSecret()) as {
+      const decoded = jwt.verify(token, getJwtSecret(), {
+        algorithms: ['HS256'],
+        issuer: env.JWT_ISSUER || 'edge-cloud-orchestrator',
+        audience: env.JWT_AUDIENCE || 'edge-cloud-clients',
+      }) as {
         id: string;
         email: string;
         role: string;
