@@ -1,3 +1,4 @@
+import axios from "axios";
 import { Redis } from "ioredis";
 import pino from "pino";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +16,7 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
   const broadcastEvents: any[] = [];
 
   beforeAll(async () => {
+    vi.spyOn(axios, "post").mockRejectedValue({ code: "ECONNREFUSED" });
     context = await setupTestApp();
     prisma = context.prisma;
     tenantId = context.tenantId;
@@ -58,6 +60,7 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
   });
 
   afterAll(async () => {
+    vi.restoreAllMocks();
     try {
       await prisma.nodeHealthScore.deleteMany({ where: { tenantId } });
     } catch {}
@@ -296,9 +299,9 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
         expect(scheduledTask?.status).toBe("SCHEDULED");
         expect(scheduledTask?.nodeId).toBe(nodeHealthy.id);
       },
-      { timeout: 35000, interval: 500 }
+      { timeout: 10000, interval: 200 }
     );
-  }, 60000);
+  });
 
   it("should auto-recover when healthy tasks return", async () => {
     const node = await prisma.edgeNode.create({

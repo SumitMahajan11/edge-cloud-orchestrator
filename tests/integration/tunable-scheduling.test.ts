@@ -1,3 +1,4 @@
+import axios from "axios";
 import { Redis } from "ioredis";
 import pino from "pino";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -14,6 +15,7 @@ describe("Tunable Scheduling Policy Integration", () => {
   let accessToken: string;
 
   beforeAll(async () => {
+    vi.spyOn(axios, "post").mockRejectedValue({ code: "ECONNREFUSED" });
     context = await setupTestApp();
     prisma = context.prisma;
     accessToken = context.accessToken;
@@ -41,6 +43,7 @@ describe("Tunable Scheduling Policy Integration", () => {
   });
 
   afterAll(async () => {
+    vi.restoreAllMocks();
     try {
       await prisma.taskExecution.deleteMany({ where: { tenantId } });
     } catch {}
@@ -198,7 +201,7 @@ describe("Tunable Scheduling Policy Integration", () => {
         expect(scheduledTask?.status).toBe("SCHEDULED");
         expect(scheduledTask?.nodeId).toBe(nodeB.id);
       },
-      { timeout: 35000, interval: 500 }
+      { timeout: 10000, interval: 200 }
     );
 
     // 4. Update policy weights to prioritize latency (latencyWeight = 1.0)
@@ -246,7 +249,7 @@ describe("Tunable Scheduling Policy Integration", () => {
         expect(scheduledTask2?.status).toBe("SCHEDULED");
         expect(scheduledTask2?.nodeId).toBe(nodeA.id);
       },
-      { timeout: 35000, interval: 500 }
+      { timeout: 10000, interval: 200 }
     );
-  }, 90000);
+  });
 });
