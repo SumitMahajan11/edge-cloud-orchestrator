@@ -1,0 +1,28 @@
+CARBON SHIFT EFFECTIVENESS empirical benchmark results
+=========================================================
+Date: 2026-11-28T03:10:28.055Z
+Total Tasks Processed: 1000
+Deferred Tasks Count: 416
+
+Metrics Summary:
+- Total Carbon Emitted (gCO2eq): 37173.8242
+- Baseline Carbon Emitted (gCO2eq): 41963.3617
+- Total Carbon Saved (gCO2eq): 4789.5375 (4.7895 kg)
+- Carbon Reduction Percentage: 11.41%
+
+Workload Breakdown (First 10 Sample Tasks):
+- Task: task-0001, Type: BATCH, Region: US-WEST, SubmitHour: 7:00, ScheduledHour: 12:00, BaselineEmitted: 49.80g, ScheduledEmitted: 37.80g, Saved: 12.00g, Deferred: YES
+- Task: task-0002, Type: DATA_PROC, Region: US-EAST, SubmitHour: 14:00, ScheduledHour: 14:00, BaselineEmitted: 58.31g, ScheduledEmitted: 58.31g, Saved: 0.00g, Deferred: NO
+- Task: task-0003, Type: CUSTOM, Region: AP-SG, SubmitHour: 21:00, ScheduledHour: 21:00, BaselineEmitted: 36.36g, ScheduledEmitted: 36.36g, Saved: 0.00g, Deferred: NO
+- Task: task-0004, Type: INFERENCE, Region: EU-FR, SubmitHour: 4:00, ScheduledHour: 4:00, BaselineEmitted: 0.57g, ScheduledEmitted: 0.57g, Saved: 0.00g, Deferred: NO
+- Task: task-0005, Type: BATCH, Region: EU-DE, SubmitHour: 11:00, ScheduledHour: 12:00, BaselineEmitted: 74.70g, ScheduledEmitted: 73.50g, Saved: 1.20g, Deferred: YES
+- Task: task-0006, Type: DATA_PROC, Region: US-WEST, SubmitHour: 18:00, ScheduledHour: 18:00, BaselineEmitted: 33.75g, ScheduledEmitted: 33.75g, Saved: 0.00g, Deferred: NO
+- Task: task-0007, Type: CUSTOM, Region: US-EAST, SubmitHour: 1:00, ScheduledHour: 3:00, BaselineEmitted: 32.52g, ScheduledEmitted: 30.54g, Saved: 1.98g, Deferred: YES
+- Task: task-0008, Type: INFERENCE, Region: AP-SG, SubmitHour: 8:00, ScheduledHour: 8:00, BaselineEmitted: 3.54g, ScheduledEmitted: 3.54g, Saved: 0.00g, Deferred: NO
+- Task: task-0009, Type: BATCH, Region: EU-FR, SubmitHour: 15:00, ScheduledHour: 15:00, BaselineEmitted: 14.10g, ScheduledEmitted: 14.10g, Saved: 0.00g, Deferred: NO
+- Task: task-0010, Type: DATA_PROC, Region: EU-DE, SubmitHour: 22:00, ScheduledHour: 22:00, BaselineEmitted: 82.69g, ScheduledEmitted: 82.69g, Saved: 0.00g, Deferred: NO
+
+Analysis:
+Baseline tasks emitted carbon immediately upon submission.
+Carbon-aware tasks were delayed to windows of lower grid carbon intensity based on regional diurnal forecasts.
+Empirical trial confirms 11.41% total carbon reduction across 1,000 tasks.

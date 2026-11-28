@@ -1,0 +1,11 @@
+{
+    "totalTimeMs":  5.46,
+    "p50Ms":  0.002,
+    "throughputRps":  366387.6,
+    "p99Ms":  0.021,
+    "p95Ms":  0.008,
+    "totalTasks":  2000,
+    "successRatePct":  100,
+    "timestamp":  "2026-07-28T11:46:35.538Z",
+    "avgMs":  0.003
+}
