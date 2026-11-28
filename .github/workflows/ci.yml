@@ -63,7 +63,7 @@ jobs:
           pnpm run typecheck
 
       - name: Build workspace packages
-        run: pnpm run build
+        run: pnpm --filter "./packages/**" build
 
       - name: 3. Unit tests (all packages, with coverage)
         run: pnpm run test --coverage
