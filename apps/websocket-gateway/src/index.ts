@@ -264,10 +264,14 @@ function validateWebSocketToken(req: any): any {
     req.query.token || req.headers["authorization"]?.replace("Bearer ", "");
   if (!token) return { valid: false, error: "No token" };
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as any;
+    const decoded = jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ["HS256"],
+      issuer: env.JWT_ISSUER,
+      audience: env.JWT_AUDIENCE,
+    }) as any;
     return {
       valid: true,
-      userId: decoded.userId,
+      userId: decoded.userId || decoded.id,
       role: decoded.role || "VIEWER",
     };
   } catch (err) {

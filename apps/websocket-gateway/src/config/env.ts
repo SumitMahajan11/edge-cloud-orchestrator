@@ -16,6 +16,8 @@ const envSchema = baseEnvSchema.extend({
   CORS_ORIGINS: z
     .string()
     .default("http://localhost:5173,http://localhost:3000"),
+  JWT_ISSUER: z.string().default("edge-cloud-orchestrator"),
+  JWT_AUDIENCE: z.string().default("edge-cloud-clients"),
 });
 
 export const env = validateEnv(envSchema);

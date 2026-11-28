@@ -19,15 +19,24 @@ const prisma = new PrismaClient();
 async function main() {
   logger.info('Seeding database with idempotent logic...');
 
-  // Environment-based credentials with secure defaults
-  if (env.NODE_ENV === 'production' && !env.SEED_ADMIN_PASSWORD) {
-    throw new Error('SEED_ADMIN_PASSWORD is required in production environment');
-  }
-  const ADMIN_PASSWORD = env.SEED_ADMIN_PASSWORD || 'Admin123!';
-  const DEFAULT_PASSWORD = 'Password123!';
+  // Environment-based credentials required in all environments
+  const adminPassword = env.SEED_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
+  const operatorPassword = env.SEED_OPERATOR_PASSWORD || process.env.OPERATOR_PASSWORD;
+  const viewerPassword = env.SEED_VIEWER_PASSWORD || process.env.VIEWER_PASSWORD;
 
-  const passwordHash = await bcrypt.hash(DEFAULT_PASSWORD, 12);
-  const adminPasswordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
+  if (!adminPassword) {
+    throw new Error('SEED_ADMIN_PASSWORD (or ADMIN_PASSWORD) environment variable is required');
+  }
+  if (!operatorPassword) {
+    throw new Error('SEED_OPERATOR_PASSWORD (or OPERATOR_PASSWORD) environment variable is required');
+  }
+  if (!viewerPassword) {
+    throw new Error('SEED_VIEWER_PASSWORD (or VIEWER_PASSWORD) environment variable is required');
+  }
+
+  const adminPasswordHash = await bcrypt.hash(adminPassword, 12);
+  const operatorPasswordHash = await bcrypt.hash(operatorPassword, 12);
+  const viewerPasswordHash = await bcrypt.hash(viewerPassword, 12);
 
   // 1. Create Tenants
   const tenants = [
@@ -72,27 +81,45 @@ async function main() {
       },
     });
 
-    // 2 Regular users per tenant
-    for (let i = 1; i <= 2; i++) {
-      const userEmail = `user${i}@${tenant.slug}.com`;
-      await prisma.user.upsert({
-        where: { email: userEmail },
-        update: {},
-        create: {
-          email: userEmail,
-          passwordHash: passwordHash,
-          name: `User ${i} (${tenant.name})`,
-          role: Role.OPERATOR,
-          emailVerified: true,
-          tenantUsers: {
-            create: {
-              tenantId: tenant.id,
-              role: 'OPERATOR',
-            },
+    // Operator user per tenant
+    const operatorEmail = `user1@${tenant.slug}.com`;
+    await prisma.user.upsert({
+      where: { email: operatorEmail },
+      update: {},
+      create: {
+        email: operatorEmail,
+        passwordHash: operatorPasswordHash,
+        name: `User 1 (${tenant.name})`,
+        role: Role.OPERATOR,
+        emailVerified: true,
+        tenantUsers: {
+          create: {
+            tenantId: tenant.id,
+            role: 'OPERATOR',
           },
         },
-      });
-    }
+      },
+    });
+
+    // Viewer user per tenant
+    const viewerEmail = `user2@${tenant.slug}.com`;
+    await prisma.user.upsert({
+      where: { email: viewerEmail },
+      update: {},
+      create: {
+        email: viewerEmail,
+        passwordHash: viewerPasswordHash,
+        name: `User 2 (${tenant.name})`,
+        role: Role.VIEWER,
+        emailVerified: true,
+        tenantUsers: {
+          create: {
+            tenantId: tenant.id,
+            role: 'VIEWER',
+          },
+        },
+      },
+    });
   }
   logger.info('Users verified for all tenants');
 

@@ -8,6 +8,7 @@ import '@fastify/swagger';
 import { initTracing } from '@edgecloud/observability';
 initTracing('api', process.env.npm_package_version || '1.0.0');
 import { env } from './config/env';
+import { resolveTrustProxy } from './config/trust-proxy';
 import {
   initTelemetry,
   createLogger,
@@ -59,7 +60,6 @@ process.on('unhandledRejection', (reason: any) => {
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
-import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import staticPlugin from '@fastify/static';
 import websocket from '@fastify/websocket';
@@ -116,7 +116,11 @@ const isDevelopment = env.NODE_ENV !== 'production';
 // Fastify instance
 const app = Fastify({
   logger: false,
-  trustProxy: env.TRUST_PROXY || (isDevelopment ? true : false),
+  trustProxy: resolveTrustProxy(
+    env.TRUST_PROXY_HOPS,
+    env.TRUST_PROXY,
+    isDevelopment,
+  ),
   pluginTimeout: API_CONSTANTS.PLUGIN_TIMEOUT_MS,
   bodyLimit: API_CONSTANTS.BODY_LIMIT_BYTES,
 });
@@ -342,18 +346,9 @@ async function registerPlugins() {
   });
 
   const jwtSecret = (await secretManager.getSecret('JWT_SECRET')) || '';
-  const jwtExpiresIn =
-    (await secretManager.getSecret('JWT_EXPIRES_IN')) || '15m';
 
   await app.register(cookie, {
     secret: jwtSecret,
-  });
-
-  await app.register(jwt, {
-    secret: jwtSecret,
-    sign: {
-      expiresIn: jwtExpiresIn,
-    },
   });
 
   const rateLimitWindow = parseInt(

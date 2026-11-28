@@ -168,6 +168,8 @@ scripts/cleanup-*.ts
 scripts/run-smoke.js
 secrets.local.txt
 secrets*.txt
+secrets.reset.local.txt
+scripts/local/
 tests/e2e/screenshots/
 nodes-backup.json
 audit-*.json

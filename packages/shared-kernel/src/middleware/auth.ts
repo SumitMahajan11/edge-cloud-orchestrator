@@ -13,6 +13,8 @@ export interface AuthUser {
 
 export interface AuthConfig {
   jwtSecret: string;
+  jwtIssuer?: string;
+  jwtAudience?: string;
   serviceToken?: string;
   skipPaths?: string[];
 }
@@ -58,7 +60,11 @@ export function createAuthMiddleware(config: AuthConfig) {
       const token = authHeader.substring(7);
 
       try {
-        const decoded = jwt.verify(token, config.jwtSecret) as AuthUser;
+        const decoded = jwt.verify(token, config.jwtSecret, {
+          algorithms: ["HS256"],
+          issuer: config.jwtIssuer || "edge-cloud-orchestrator",
+          audience: config.jwtAudience || "edge-cloud-clients",
+        }) as AuthUser;
         request.user = decoded;
         return;
       } catch (error) {
@@ -193,10 +199,15 @@ export function generateToken(
   user: Omit<AuthUser, "permissions">,
   secret: string,
   expiresIn: string = "1h",
+  issuer: string = "edge-cloud-orchestrator",
+  audience: string = "edge-cloud-clients",
 ): string {
   const permissions = getPermissionsForRole(user.role);
   return jwt.sign({ ...user, permissions }, secret, {
     expiresIn: expiresIn as any,
+    issuer,
+    audience,
+    algorithm: "HS256",
   });
 }
 

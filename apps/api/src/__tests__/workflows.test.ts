@@ -1,5 +1,5 @@
 import fastify from 'fastify';
-import { generateTestToken, TEST_JWT_SECRET } from './helpers/token-factory.js';
+import { generateTestToken } from './helpers/token-factory.js';
 
 vi.hoisted(() => {
   process.env.JWT_SECRET = 'a'.repeat(32);
@@ -133,7 +133,6 @@ describe('Workflow Engine Integration', () => {
     app.decorate('taskScheduler', { enqueue: vi.fn() });
     app.decorate('wsManager', { broadcastToTenant: vi.fn() });
 
-    await app.register(import('@fastify/jwt'), { secret: TEST_JWT_SECRET });
     await app.register(import('@fastify/rate-limit'), {
       max: 100,
       timeWindow: 60000,
