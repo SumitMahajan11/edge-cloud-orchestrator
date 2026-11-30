@@ -212,7 +212,7 @@ describe('Metrics Endpoints Integration', () => {
     expect(response.statusCode).toBe(200);
   });
 
-  it('GET /api/v2/metrics/system succeeds with legacy nodes:* permission due to normalization', async () => {
+  it('GET /api/v2/metrics/system fails with 403 for legacy nodes:* permission for non-admin', async () => {
     const token = generateToken(['nodes:*']);
     const response = await app.inject({
       method: 'GET',
@@ -220,7 +220,7 @@ describe('Metrics Endpoints Integration', () => {
       headers: { authorization: `Bearer ${token}` },
     });
 
-    expect(response.statusCode).toBe(200);
+    expect(response.statusCode).toBe(403);
   });
 
   it('GET /api/v2/metrics/system fails with 403 if insufficient permissions', async () => {
