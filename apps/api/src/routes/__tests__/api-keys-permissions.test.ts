@@ -331,6 +331,37 @@ describe('API Key Permissions Security Suite', () => {
       },
     });
 
-    expect(auditLogsResponse.statusCode).toBe(200);
+    expect(auditLogsResponse.statusCode).toBe(403);
+  });
+
+  it('does not emit a log line containing the Authorization header when calling an authenticated route', async () => {
+    const consoleLogSpy = vi.spyOn(console, 'log');
+    try {
+      const token = generateTestToken({
+        id: mockUserId,
+        email: 'admin@example.com',
+        role: 'ADMIN',
+        tenantId,
+      });
+
+      const response = await app.inject({
+        method: 'GET',
+        url: '/v2/api-keys',
+        headers: {
+          authorization: `Bearer ${token}`,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+
+      const hasTokenInLogs = consoleLogSpy.mock.calls.some((callArgs) =>
+        callArgs.some(
+          (arg) => typeof arg === 'string' && arg.includes(token),
+        ),
+      );
+      expect(hasTokenInLogs).toBe(false);
+    } finally {
+      consoleLogSpy.mockRestore();
+    }
   });
 });
