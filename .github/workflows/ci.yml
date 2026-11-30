@@ -16,8 +16,9 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15-alpine
+        image: ghcr.io/dbsystel/postgresql-partman:16
         env:
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: password
           POSTGRES_DB: edgecloud_test
         ports:
