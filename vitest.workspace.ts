@@ -77,6 +77,15 @@ export default defineWorkspace([
   },
   {
     ...sharedConfig,
+    root: "./apps/task-service",
+    test: {
+      ...sharedConfig.test,
+      name: "task-service",
+      include: ["**/*.spec.ts", "**/*.test.ts"],
+    },
+  },
+  {
+    ...sharedConfig,
     root: "./tests/e2e",
     test: {
       ...sharedConfig.test,
