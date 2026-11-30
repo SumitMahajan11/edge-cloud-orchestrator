@@ -1,11 +1,12 @@
 # Stage 1: Builder
-FROM rust:1.78-alpine AS builder
+FROM rust:alpine AS builder
 RUN apk add --no-cache musl-dev musl-utils openssl-dev openssl-libs-static pkgconfig git
 
 WORKDIR /app
 
 # Copy Cargo files for dependency caching
 COPY Cargo.toml Cargo.lock ./
+COPY benches ./benches
 # Create a dummy main.rs to build dependencies
 RUN mkdir src && echo "fn main() {}" > src/main.rs
 RUN cargo build --release --target x86_64-unknown-linux-musl

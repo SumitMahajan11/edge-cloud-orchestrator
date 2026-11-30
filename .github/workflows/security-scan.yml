@@ -14,13 +14,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [api, agent]
+        include:
+          - app: api
+            context: .
+            file: apps/api/Dockerfile
+          - app: agent
+            context: apps/agent
+            file: apps/agent/Dockerfile
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Build local image for scan
-        run: docker build -t ${{ matrix.app }}:scan -f apps/${{ matrix.app }}/Dockerfile apps/${{ matrix.app }}
+        run: docker build -t ${{ matrix.app }}:scan -f ${{ matrix.file }} ${{ matrix.context }}
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
