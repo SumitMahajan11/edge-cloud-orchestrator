@@ -8,12 +8,6 @@ const agentRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const { AgentRegistrationService, CertificateAuthorityManager } =
     await import('../services/mtls-authentication.js');
 
-  console.log(
-    'DEBUG [agentRoutes] Entering agentRoutes, fastify.prisma exists:',
-    !!fastify.prisma,
-    'hasDecorator(prisma):',
-    fastify.hasDecorator('prisma'),
-  );
   if (!fastify.prisma) {
     fastify.log.error(
       { route: 'agentRoutes' },

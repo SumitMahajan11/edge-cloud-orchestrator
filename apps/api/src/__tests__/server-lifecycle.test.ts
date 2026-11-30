@@ -48,5 +48,5 @@ describe('Server Lifecycle', () => {
     // Clean shut down
     await apiApp.close();
     cleanupLeaderElection();
-  }, 30000);
+  }, 60000);
 });

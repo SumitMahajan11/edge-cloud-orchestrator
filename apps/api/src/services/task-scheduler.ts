@@ -1246,7 +1246,6 @@ export class TaskScheduler extends EventEmitter {
   private async findNode(
     task: Task,
   ): Promise<{ id: string; url: string; mlResult?: any } | null> {
-    console.log(`[DEBUG_TEST] findNode called for task: ${task.id}, policy: ${task.policy}, tenantId: ${(task as any).tenantId}`);
     const nodes = await this.prisma.edgeNode.findMany({
       where: {
         status: 'ONLINE',
@@ -1259,8 +1258,6 @@ export class TaskScheduler extends EventEmitter {
         { latency: 'asc' },      // Then lowest latency
       ],
     });
-
-    console.log(`[DEBUG_TEST] findNode DB query found ${nodes.length} nodes:`, nodes.map(n => ({ id: n.id, status: n.status, tenantId: n.tenantId })));
 
     if (nodes.length === 0) {
       return null;
@@ -1291,8 +1288,6 @@ export class TaskScheduler extends EventEmitter {
       ? runtimeCompatibleNodes
       : nodes;
 
-    console.log(`[DEBUG_TEST] findNode step 1 (runtime check) done. Candidate count: ${candidateNodes.length}`);
-
     // ── 2. Circuit-breaker exclusion ─────────────────────────────────────────
     const circuitStates = await Promise.all(
       candidateNodes.map(async (n: { id: string }) => ({
@@ -1300,7 +1295,6 @@ export class TaskScheduler extends EventEmitter {
         isOpen: await this.isCircuitOpen(n.id),
       })),
     );
-    console.log(`[DEBUG_TEST] findNode step 2 (circuit breaker check) done.`);
 
     const openCircuits = new Set(
       circuitStates
@@ -1315,14 +1309,11 @@ export class TaskScheduler extends EventEmitter {
       return null;
     }
 
-    console.log(`[DEBUG_TEST] findNode step 3 (circuit check) done. Available nodes: ${availableNodes.length}`);
-
     // ── 2b. Node Health penalty multiplier mapping ───────────────────────────
     const nodeIds = availableNodes.map((n) => n.id);
     const healthScores = await this.prisma.nodeHealthScore.findMany({
       where: { nodeId: { in: nodeIds } },
     });
-    console.log(`[DEBUG_TEST] findNode step 4 (node health scores fetched) done. count: ${healthScores.length}`);
 
     const healthMap = new Map(healthScores.map((h) => [h.nodeId, h.penaltyMultiplier]));
 
@@ -1341,7 +1332,6 @@ export class TaskScheduler extends EventEmitter {
     // list, preserving all downstream policy logic.
     let affinityOrderedNodes = availableNodesWithHealth;
     const affinityJson: string | null | undefined = (task as any).affinity;
-    console.log(`[DEBUG_TEST] findNode step 5 (affinity start). affinityJson: ${affinityJson}`);
     if (affinityJson) {
       try {
         const { AffinityScorer } = await import('@edgecloud/scheduling-utils');
@@ -1419,9 +1409,7 @@ export class TaskScheduler extends EventEmitter {
 
     // ── 5. ML-policy path ────────────────────────────────────────────────────
     if (task.policy === 'ml-optimized') {
-      console.log(`[DEBUG_TEST] findNode step 6 (ML-policy path matched).`);
       const { withSpan } = await import('../lib/tracing.js');
-      console.log(`[DEBUG_TEST] findNode step 7 (calling mlScheduler.schedule).`);
       try {
         const selectedResult = await withSpan(
           'scheduler:ml_decision',
@@ -1437,8 +1425,6 @@ export class TaskScheduler extends EventEmitter {
             return result;
           },
         );
-
-        console.log(`[DEBUG_TEST] findNode step 8 (mlScheduler.schedule returned):`, JSON.stringify(selectedResult));
 
         if (selectedResult) {
           const node = affinityOrderedNodes.find(
@@ -1682,7 +1668,6 @@ export class TaskScheduler extends EventEmitter {
     actualScore: number,
   ): Promise<void> {
     const shadowResult = metadata.shadowResult;
-    console.log(`[DEBUG_OUTCOME] shadowResult=`, JSON.stringify(shadowResult));
     if (shadowResult && shadowResult.version && typeof shadowResult.score === 'number') {
       const shadowScore = shadowResult.score;
       const shadowVersion = shadowResult.version;
