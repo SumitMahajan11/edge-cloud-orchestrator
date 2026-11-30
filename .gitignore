@@ -173,5 +173,6 @@ scripts/local/
 tests/e2e/screenshots/
 nodes-backup.json
 audit-*.json
+reports/skipped_tests_inventory_utf8.txt
 
 
