@@ -1,6 +1,7 @@
+import axios from "axios";
 import { Redis } from "ioredis";
 import pino from "pino";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskScheduler } from "../../apps/api/src/services/task-scheduler";
 import { NodeHealthScorer } from "../../apps/api/src/services/node-health-scorer";
@@ -15,6 +16,7 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
   const broadcastEvents: any[] = [];
 
   beforeAll(async () => {
+    vi.spyOn(axios, "post").mockRejectedValue({ code: "ECONNREFUSED" });
     context = await setupTestApp();
     prisma = context.prisma;
     tenantId = context.tenantId;
@@ -58,6 +60,7 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
   });
 
   afterAll(async () => {
+    vi.restoreAllMocks();
     try {
       await prisma.nodeHealthScore.deleteMany({ where: { tenantId } });
     } catch {}
@@ -288,11 +291,16 @@ describe("Anomaly-Aware Self-Healing Scheduler Integration", () => {
     await scheduler.processQueue();
 
     // Verify task is assigned to Healthy Node A despite Node B having better basic stats
-    const scheduledTask = await prisma.task.findUnique({
-      where: { id: task.id },
-    });
-    expect(scheduledTask?.status).toBe("SCHEDULED");
-    expect(scheduledTask?.nodeId).toBe(nodeHealthy.id);
+    await vi.waitFor(
+      async () => {
+        const scheduledTask = await prisma.task.findUnique({
+          where: { id: task.id },
+        });
+        expect(scheduledTask?.status).toBe("SCHEDULED");
+        expect(scheduledTask?.nodeId).toBe(nodeHealthy.id);
+      },
+      { timeout: 10000, interval: 200 }
+    );
   });
 
   it("should auto-recover when healthy tasks return", async () => {
