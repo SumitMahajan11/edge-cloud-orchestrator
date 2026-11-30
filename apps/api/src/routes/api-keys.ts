@@ -1,4 +1,4 @@
-import { Permissions } from '@edgecloud/shared-kernel';
+import { Permissions, RolePermissions } from '@edgecloud/shared-kernel';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
@@ -63,8 +63,30 @@ export default async function apiKeyRoutes(fastify: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const { name, permissions, expiresAt } = request.body;
+      const { name, expiresAt } = request.body;
+      let { permissions } = request.body;
       const { apiKeyService } = fastify;
+      const userRole = request.user!.role;
+
+      if (permissions !== undefined && permissions !== null) {
+        if (userRole !== 'ADMIN') {
+          const allowedPermissions = (RolePermissions[userRole] || []) as string[];
+          const hasDisallowed = permissions.some(
+            (p: string) => !allowedPermissions.includes(p),
+          );
+          if (hasDisallowed) {
+            return reply.status(403).send({
+              error: {
+                code: 'FORBIDDEN',
+                message: 'Cannot grant permissions exceeding your current role',
+                requestId: request.id,
+              },
+            });
+          }
+        }
+      } else {
+        permissions = (RolePermissions[userRole] || []) as any;
+      }
 
       const result = await apiKeyService.createApiKey(
         request.user!.id,
