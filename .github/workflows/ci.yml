@@ -96,8 +96,9 @@ jobs:
           SEED_ADMIN_PASSWORD: "ci-only-not-a-secret"
           SEED_OPERATOR_PASSWORD: "ci-only-not-a-secret"
           SEED_VIEWER_PASSWORD: "ci-only-not-a-secret"
-          JWT_SECRET: test-secret-at-least-32-characters-long
-          ENCRYPTION_KEY: test-key-at-least-32-characters-long
+          # Fake CI-only values; no real secret.
+          JWT_SECRET: test-secret-at-least-32-characters-long # gitleaks:allow
+          ENCRYPTION_KEY: test-key-at-least-32-characters-long # gitleaks:allow
 
       - name: 6. Integration tests (with Testcontainers)
         run: pnpm run test:integration
