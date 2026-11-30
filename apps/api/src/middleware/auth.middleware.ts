@@ -34,7 +34,6 @@ export async function authenticate(
 
   try {
     const authHeader = request.headers.authorization;
-    console.log('[AUTHENTICATE] URL:', request.url, 'authHeader:', authHeader);
 
     if (!authHeader?.startsWith('Bearer ')) {
       // Check for API Key
@@ -97,7 +96,7 @@ export async function authenticate(
 
     enterWithTenantContext(decoded.tenantId || undefined);
   } catch (error: any) {
-    console.error('--- AUTH ERROR ---', error.message);
+    request.log.warn(error.message);
     return sendAuthError(reply, 401, 'UNAUTHORIZED', 'Authentication failed');
   }
 }
@@ -143,13 +142,9 @@ export function requirePermission(permission: string) {
     };
 
     const normPermission = normalize(permission);
-    const [normResource] = normPermission.split(':');
     const normUserPermissions = permissions.map(normalize);
 
-    const hasPermission =
-      normUserPermissions.includes(normPermission) ||
-      normUserPermissions.includes('*') ||
-      (normResource ? normUserPermissions.includes(`${normResource}:*`) : false);
+    const hasPermission = normUserPermissions.includes(normPermission);
 
     if (!hasPermission) {
       return sendAuthError(reply, 403, 'FORBIDDEN', 'Insufficient permissions');

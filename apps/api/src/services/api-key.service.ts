@@ -16,7 +16,7 @@ export class ApiKeyService {
   async createApiKey(
     userId: string,
     name: string,
-    permissions: any = { '*': true },
+    permissions: any = [],
   ): Promise<{ name: string; key: string }> {
     // Generate 32 bytes of entropy
     const rawKey = crypto.randomBytes(32).toString('base64url');
