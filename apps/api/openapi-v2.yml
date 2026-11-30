@@ -747,6 +747,36 @@ paths:
                   type: array
                   items:
                     type: string
+                    enum:
+                      - task:read
+                      - task:create
+                      - task:cancel
+                      - task:admin
+                      - node:read
+                      - node:register
+                      - node:drain
+                      - node:force_offline
+                      - node:admin
+                      - ml:read
+                      - ml:retrain
+                      - ml:deploy
+                      - ml:admin
+                      - alert:read
+                      - alert:manage
+                      - cost:read
+                      - cost:manage
+                      - scheduler:read
+                      - scheduler:manage
+                      - webhook:read
+                      - webhook:manage
+                      - api_key:manage
+                      - system:read
+                      - system:audit_read
+                      - system:circuit_breaker_reset
+                      - system:event_republish
+                      - system:tenant_manage
+                      - system:carbon_read
+                      - system:carbon_policy_write
                 expiresAt:
                   anyOf:
                     - anyOf:

@@ -1,3 +1,4 @@
+import { Permissions } from '@edgecloud/shared-kernel';
 import { z } from 'zod';
 
 // ============================================
@@ -59,7 +60,7 @@ export const createApiKeySchema = z.object({
     .min(1)
     .max(100)
     .regex(/^[a-zA-Z0-9\s\-_]+$/, 'API Key name contains invalid characters'),
-  permissions: z.array(z.string().trim()).optional(),
+  permissions: z.array(z.nativeEnum(Permissions)).optional(),
   expiresAt: z.string().datetime().optional().nullable(),
 });
 
