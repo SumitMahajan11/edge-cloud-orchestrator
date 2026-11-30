@@ -63,12 +63,13 @@ export default async function apiKeyRoutes(fastify: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      let { name, permissions, expiresAt } = request.body;
+      const { name, expiresAt } = request.body;
+      let { permissions } = request.body;
       const { apiKeyService } = fastify;
       const userRole = request.user!.role;
 
       if (permissions !== undefined && permissions !== null) {
-        if (userRole !== 'ADMIN' && userRole !== 'SUPER_ADMIN') {
+        if (userRole !== 'ADMIN') {
           const allowedPermissions = (RolePermissions[userRole] || []) as string[];
           const hasDisallowed = permissions.some(
             (p: string) => !allowedPermissions.includes(p),

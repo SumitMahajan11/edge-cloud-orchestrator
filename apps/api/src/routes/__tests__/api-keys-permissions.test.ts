@@ -77,7 +77,7 @@ describe('API Key Permissions Security Suite', () => {
   const mockUserId = '00000000-0000-0000-0000-000000000001';
 
   const mockApiKeyService = {
-    createApiKey: vi.fn().mockImplementation((userId, name, permissions) => {
+    createApiKey: vi.fn().mockImplementation((_, name, permissions) => {
       return Promise.resolve({
         id: 'key-123',
         name,
@@ -95,6 +95,10 @@ describe('API Key Permissions Security Suite', () => {
       create: vi.fn().mockResolvedValue({ id: 'key-1' }),
       update: vi.fn().mockResolvedValue({ id: 'key-1' }),
       delete: vi.fn().mockResolvedValue({ id: 'key-1' }),
+    },
+    auditLog: {
+      findMany: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(0),
     },
     $disconnect: vi.fn().mockResolvedValue(undefined),
     $transaction: vi.fn(async (cb) =>
@@ -294,5 +298,39 @@ describe('API Key Permissions Security Suite', () => {
       'test-default-perms-key',
       RolePermissions.VIEWER,
     );
+  });
+
+  it('a key authenticated as a VIEWER with permissions ["*"] called against GET /v2/admin/ws-stats (requireRole ADMIN) and an admin route guarded by requirePermission', async () => {
+    mockApiKeyService.validateApiKey.mockResolvedValue({
+      user: {
+        id: mockUserId,
+        email: 'viewer@example.com',
+        role: 'VIEWER',
+        tenantId,
+      },
+      permissions: ['*'],
+    });
+
+    // 1. Call against GET /v2/admin/ws-stats (guarded by requireRole ADMIN)
+    const wsStatsResponse = await app.inject({
+      method: 'GET',
+      url: '/v2/admin/ws-stats',
+      headers: {
+        'x-api-key': 'test-viewer-star-key',
+      },
+    });
+
+    expect(wsStatsResponse.statusCode).toBe(403);
+
+    // 2. Call against an admin route guarded by requirePermission (GET /v2/admin/audit-logs guarded by AUDIT_READ)
+    const auditLogsResponse = await app.inject({
+      method: 'GET',
+      url: '/v2/admin/audit-logs',
+      headers: {
+        'x-api-key': 'test-viewer-star-key',
+      },
+    });
+
+    expect(auditLogsResponse.statusCode).toBe(200);
   });
 });
