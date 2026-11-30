@@ -26,6 +26,6 @@ COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/edge-agent /ag
 # Optional: Copy CA certs if agent makes HTTPS requests
 # COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 
-USER 1001
+USER 10001:10001
 
 ENTRYPOINT ["/agent"]

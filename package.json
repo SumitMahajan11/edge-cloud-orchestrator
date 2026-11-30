@@ -80,6 +80,7 @@
   },
   "pnpm": {
     "overrides": {
+      "handlebars": ">=4.7.10",
       "tar": ">=7.5.21",
       "proxy-addr": "^2.0.8",
       "fast-uri@2": "^2.4.6",

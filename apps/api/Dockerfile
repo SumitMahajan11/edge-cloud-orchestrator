@@ -41,16 +41,16 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Create non-root user and ensure directory ownership
-RUN adduser -S appuser -u 1001 && mkdir -p /app/models && chown -R appuser /app
+# Ensure directory ownership for node user
+RUN mkdir -p /app/models && chown -R node:node /app
 
 # Copy the deploy folder
-COPY --chown=appuser --from=builder /deploy ./
+COPY --chown=node:node --from=builder /deploy ./
 
 # Explicitly copy Prisma schema and engines just in case
-COPY --chown=appuser --from=builder /app/apps/api/prisma ./prisma
+COPY --chown=node:node --from=builder /app/apps/api/prisma ./prisma
 
-USER appuser
+USER node
 
 EXPOSE 3000
 
