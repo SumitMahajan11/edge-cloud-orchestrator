@@ -16,6 +16,7 @@ const envSchema = baseEnvSchema.extend({
     .string()
     .transform((v) => v === "true")
     .default("false"),
+  DATABASE_SSL_REJECT_UNAUTHORIZED: z.string().default("true"),
   REDIS_URL: z.string().url().default("redis://localhost:6379"),
   REDIS_SENTINELS: z.string().optional(),
   KAFKA_BROKERS: z.string().default("localhost:9092"),
