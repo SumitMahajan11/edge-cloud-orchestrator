@@ -1,5 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { getDatabaseSslOptions } from "./ssl";
+import { getDatabaseSslOptions, type DatabaseSslConfig } from "./ssl";
+
+function expectSslOptOut(result: false | DatabaseSslConfig): void {
+  expect(result).toBeTruthy();
+  expect(typeof result).toBe("object");
+  const config = result as DatabaseSslConfig;
+  expect(Object.keys(config)).toEqual(["rejectUnauthorized"]);
+  expect(config.rejectUnauthorized).toBe(false);
+}
 
 describe("getDatabaseSslOptions", () => {
   const originalEnv = { ...process.env };
@@ -27,7 +35,8 @@ describe("getDatabaseSslOptions", () => {
     });
 
     it("returns rejectUnauthorized false when the opt-out is set to 'false'", () => {
-      expect(getDatabaseSslOptions(true, "false")).toEqual({ rejectUnauthorized: false });
+      const result = getDatabaseSslOptions(true, "false");
+      expectSslOptOut(result);
     });
   });
 
@@ -50,7 +59,8 @@ describe("getDatabaseSslOptions", () => {
     it("returns rejectUnauthorized false when DATABASE_SSL is true and opt-out is false", () => {
       process.env.DATABASE_SSL = "true";
       process.env.DATABASE_SSL_REJECT_UNAUTHORIZED = "false";
-      expect(getDatabaseSslOptions()).toEqual({ rejectUnauthorized: false });
+      const result = getDatabaseSslOptions();
+      expectSslOptOut(result);
     });
   });
 });

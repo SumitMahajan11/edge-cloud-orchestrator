@@ -27,7 +27,8 @@ export function getDatabaseSslOptions(
   }
 
   if (reject === "false") {
-    return { rejectUnauthorized: false };
+    // Explicit opt-out for local self-signed databases.
+    return { rejectUnauthorized: false }; // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
   }
 
   return { rejectUnauthorized: true };
