@@ -175,3 +175,5 @@ nodes-backup.json
 audit-*.json
 
 
+
+*.so.node
