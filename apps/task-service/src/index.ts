@@ -1,4 +1,5 @@
 import { env } from "./config/env";
+import { getDatabaseSslOptions } from "./config/ssl";
 import {
   initTelemetry,
   createLogger,
@@ -298,7 +299,7 @@ async function start() {
     database: env.DATABASE_NAME,
     user: env.DATABASE_USER,
     password: env.DATABASE_PASSWORD,
-    ssl: env.DATABASE_SSL ? { rejectUnauthorized: false } : false,
+    ssl: getDatabaseSslOptions(env.DATABASE_SSL, env.DATABASE_SSL_REJECT_UNAUTHORIZED),
   });
 
   redisUrl = env.REDIS_URL;
