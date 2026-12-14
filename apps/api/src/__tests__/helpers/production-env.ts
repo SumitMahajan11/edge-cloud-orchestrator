@@ -27,6 +27,9 @@ export function configureForProductionTest(): Record<
   // Database URL with required SSL flag for production validation
   process.env.DATABASE_URL = 'postgresql://localhost:5432/db?sslmode=require';
 
+  // Ensure CORS whitelist tests are independent of developer .env overrides
+  process.env.ALLOWED_ORIGINS = 'http://localhost:5173,http://localhost:3000';
+
   return saved;
 }
 
