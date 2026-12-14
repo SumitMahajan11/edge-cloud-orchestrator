@@ -17,6 +17,7 @@
     "dev": "vite",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:integration": "vitest run --project integration",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ci": "vitest run --reporter=verbose",
