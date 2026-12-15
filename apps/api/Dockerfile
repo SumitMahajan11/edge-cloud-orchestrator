@@ -1,4 +1,4 @@
-﻿# Stage 1: Builder
+# Stage 1: Builder
 FROM node:22-alpine AS builder
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
@@ -35,6 +35,7 @@ RUN cd /deploy && /app/node_modules/.bin/prisma generate --schema=./prisma/schem
 # Stage 2: Runner
 FROM node:22-alpine AS runner
 RUN apk add --no-cache openssl
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 
 # Set production environment
