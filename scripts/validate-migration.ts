@@ -15,17 +15,17 @@ async function validateMigrations() {
 
   for (const folder of migrationFolders) {
     const sqlPath = path.join(migrationsDir, folder, "migration.sql");
-    if (!fs.existsSync(sqlPath)) continue;
+    if (!fs.existsSync(sqlPath)) {continue;}
 
     const sql = fs.readFileSync(sqlPath, "utf8");
     const issues: string[] = [];
 
     // 1. Check for risky operations
-    if (sql.match(/DROP\s+TABLE/i)) issues.push("DROP TABLE detected");
-    if (sql.match(/DROP\s+COLUMN/i)) issues.push("DROP COLUMN detected");
-    if (sql.match(/RENAME\s+TO/i)) issues.push("RENAME detected");
+    if (sql.match(/DROP\s+TABLE/i)) {issues.push("DROP TABLE detected");}
+    if (sql.match(/DROP\s+COLUMN/i)) {issues.push("DROP COLUMN detected");}
+    if (sql.match(/RENAME\s+TO/i)) {issues.push("RENAME detected");}
     if (sql.match(/ALTER\s+COLUMN.*SET\s+NOT\s+NULL/i))
-      issues.push("ALTER COLUMN SET NOT NULL detected");
+      {issues.push("ALTER COLUMN SET NOT NULL detected");}
 
     // 2. Check for non-concurrent indexes
     const createIndexMatches = sql.matchAll(

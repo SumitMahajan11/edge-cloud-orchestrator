@@ -380,7 +380,7 @@ export class MLScheduler {
       (n) => n.status !== "OFFLINE" && n.status !== "DRAINING",
     );
 
-    if (eligibleNodes.length === 0) return null;
+    if (eligibleNodes.length === 0) {return null;}
 
     // 2. Sort by:
     //    a. CPU Availability (1 - cpuUsage/100) -> higher is better
@@ -388,7 +388,7 @@ export class MLScheduler {
     const sorted = [...eligibleNodes].sort((a, b) => {
       // Ascending usage = Descending availability
       const cpuDiff = a.cpuUsage - b.cpuUsage;
-      if (Math.abs(cpuDiff) > 1) return cpuDiff;
+      if (Math.abs(cpuDiff) > 1) {return cpuDiff;}
 
       return a.memoryUsage - b.memoryUsage;
     });

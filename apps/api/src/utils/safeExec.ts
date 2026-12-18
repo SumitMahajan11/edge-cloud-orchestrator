@@ -240,7 +240,7 @@ export async function safeExec(
 
     // Handle completion
     proc.on('close', (code: number | null) => {
-      if (settled) return;
+      if (settled) {return;}
       settled = true;
       clearTimeout(timeout);
 

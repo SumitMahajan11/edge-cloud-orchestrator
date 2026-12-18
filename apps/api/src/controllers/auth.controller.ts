@@ -53,7 +53,7 @@ export class AuthController {
           ),
         ]);
         lastError = null;
-        if (user) break;
+        if (user) {break;}
       } catch (dbErr: any) {
         lastError = dbErr;
         request.log.warn(

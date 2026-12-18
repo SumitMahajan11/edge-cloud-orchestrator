@@ -18,7 +18,7 @@ const isSqlite =
   process.env.DATABASE_URL?.includes('.db');
 
 function formatWebhook(webhook: any) {
-  if (!webhook) return webhook;
+  if (!webhook) {return webhook;}
   if (isSqlite && typeof webhook.events === 'string') {
     try {
       webhook.events = JSON.parse(webhook.events);

@@ -54,7 +54,7 @@ function parseEnvExample(filePath: string): Set<string> {
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (!trimmed) continue;
+    if (!trimmed) {continue;}
 
     // Matches `KEY=value`, `# KEY=value`, `# [REQUIRED] KEY=value`, `# KEY=`, etc.
     const match = trimmed.match(/^(?:#\s*(?:\[[^\]]+\]\s*)?)?([A-Z0-9_]{2,})\s*=/);
@@ -71,7 +71,7 @@ function parseEnvExample(filePath: string): Set<string> {
  */
 function getFilesRecursive(dir: string, ignoreDirs: Set<string> = new Set(['node_modules', 'dist', 'target', '.next', 'coverage', '.git', 'benches', '__tests__'])): string[] {
   let results: string[] = [];
-  if (!fs.existsSync(dir)) return results;
+  if (!fs.existsSync(dir)) {return results;}
 
   const list = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of list) {
@@ -259,7 +259,7 @@ function main() {
     const statusIcon = !hasExample ? '❌' : res.missingVars.length === 0 ? '✅' : '❌';
 
     console.log(`\n${statusIcon} App: apps/${res.appName}`);
-    console.log(`   .env.example: ${hasExample ? 'Found (' + res.declaredVars.size + ' variables)' : 'MISSING'}`);
+    console.log(`   .env.example: ${hasExample ? `Found (${  res.declaredVars.size  } variables)` : 'MISSING'}`);
     console.log(`   Code References: ${res.foundVars.size} unique env vars scanned`);
 
     if (res.missingVars.length > 0) {
@@ -273,7 +273,7 @@ function main() {
     }
   }
 
-  console.log('\n' + '='.repeat(78));
+  console.log(`\n${  '='.repeat(78)}`);
   if (totalMissing > 0) {
     console.error(`\n❌ Validation FAILED: Found ${totalMissing} environment variable(s) missing from .env.example files.\n`);
     process.exit(1);
