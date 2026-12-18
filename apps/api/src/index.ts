@@ -154,7 +154,7 @@ app.decorate('requirePermission', (permission: string) => {
 app.addHook('preHandler', async (request, reply) => {
   // 1. Check if route is explicitly marked as public
   const isPublic = request.routeOptions.config?.public === true;
-  if (isPublic) return;
+  if (isPublic) {return;}
 
   // 2. Public routes: health checks, docs, websocket, version, and ALL static frontend assets
   const rawUrl: string = request.url || '';
@@ -205,7 +205,7 @@ app.addHook('preHandler', async (request, reply) => {
 });
 
 app.addHook('onRequest', async (request: any, reply: any) => {
-  if (!request || !request.headers) return;
+  if (!request || !request.headers) {return;}
   const url = request.url || '';
 
   // Only apply version checking to actual API routes
@@ -316,7 +316,7 @@ async function registerPlugins() {
         if (cleanAllowed.startsWith('*.')) {
           const domain = cleanAllowed.slice(2);
           const cleanOrigin = origin.replace(/^https?:\/\//, '');
-          return cleanOrigin.endsWith('.' + domain) || cleanOrigin === domain;
+          return cleanOrigin.endsWith(`.${  domain}`) || cleanOrigin === domain;
         }
         return false;
       });
@@ -362,7 +362,7 @@ async function registerPlugins() {
   await app.register(rateLimit, {
     max: async () => {
       // TEST CONFIG: Keep max high enough so normal tests don't hit it
-      if (env.NODE_ENV === 'test' || process.env.RATE_LIMIT_TEST_MODE === 'true') return 100;
+      if (env.NODE_ENV === 'test' || process.env.RATE_LIMIT_TEST_MODE === 'true') {return 100;}
       // Adaptive rate limit based on system load
       try {
         const limit = await backpressureController.getAdaptiveRateLimit();
@@ -432,7 +432,7 @@ async function registerPlugins() {
 
   // HTTP request metrics hook
   app.addHook('onResponse', async (request, reply) => {
-    if (!request || !reply) return;
+    if (!request || !reply) {return;}
     try {
       const route = (request as any).routerPath || request.url || 'unknown';
       const { method } = request;
@@ -1069,7 +1069,7 @@ export async function init(overrides: any = {}) {
       },
       zremrangebyscore: async (key: string, min: number, max: number) => {
         const set = zsets.get(key);
-        if (!set) return 0;
+        if (!set) {return 0;}
         const initialLen = set.length;
         const newSet = set.filter((i) => i.score < min || i.score > max);
         zsets.set(key, newSet);
@@ -1170,7 +1170,7 @@ export async function init(overrides: any = {}) {
         }
 
         mockStorage.set(key, String(current + 1));
-        if (current >= 100) return [0, 0, 100, -1];
+        if (current >= 100) {return [0, 0, 100, -1];}
         return [1, 100 - current, 100, -1];
       },
       pipeline: () => {
@@ -1479,8 +1479,8 @@ export async function start() {
       await shutdownServices(logger);
     });
     GracefulShutdown.registerHandler('db', async () => {
-      if (prisma) await prisma.$disconnect();
-      if (redis) redis.disconnect();
+      if (prisma) {await prisma.$disconnect();}
+      if (redis) {redis.disconnect();}
     });
 
     HealthCheck.setReady(true);

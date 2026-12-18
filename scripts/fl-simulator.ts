@@ -97,7 +97,7 @@ function generateDatasets(numNodes: number, trainPerNode = 150, valPerNode = 30)
   for (let i = 0; i < numNodes; i++) {
     const train: Sample[] = [];
     const val: Sample[] = [];
-    for (let s = 0; s < trainPerNode; s++) train.push(generateSample());
+    for (let s = 0; s < trainPerNode; s++) {train.push(generateSample());}
     for (let s = 0; s < valPerNode; s++) {
       const sample = generateSample();
       val.push(sample);
@@ -146,7 +146,7 @@ class LocalModel {
       const pred = this.predict(sample.features);
       const absErr = Math.abs(pred - sample.target);
       totalError += absErr;
-      if (absErr <= 0.15) correct++;
+      if (absErr <= 0.15) {correct++;}
     }
     const mae = totalError / valSet.length;
     const accuracy = correct / valSet.length;
@@ -312,7 +312,7 @@ async function main() {
 
   // Ensure data directory exists
   const dataDir = path.join(process.cwd(), 'data');
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(dataDir)) {fs.mkdirSync(dataDir, { recursive: true });}
 
   // Write JSON output
   const jsonPath = path.join(dataDir, 'fl_simulation_results.json');

@@ -78,7 +78,7 @@ async function measureCapacity() {
         }
         const responses = await Promise.all(batch);
         responses.forEach((r) => nodeIds.push(r.data.id));
-        if (i % 500 === 0) process.stdout.write(".");
+        if (i % 500 === 0) {process.stdout.write(".");}
       }
       console.log(`\n✅ Registered in ${Date.now() - startReg}ms`);
     }

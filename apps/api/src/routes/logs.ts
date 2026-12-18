@@ -75,9 +75,9 @@ export default async function logRoutes(fastify: FastifyInstance) {
 
       // Map AuditLog rows → LogEntry shape
       const mapAuditLevel = (action: string): 'DEBUG' | 'INFO' | 'WARN' | 'ERROR' => {
-        if (action.startsWith('error.')) return 'ERROR';
-        if (action.startsWith('warn.')) return 'WARN';
-        if (action.startsWith('debug.')) return 'DEBUG';
+        if (action.startsWith('error.')) {return 'ERROR';}
+        if (action.startsWith('warn.')) {return 'WARN';}
+        if (action.startsWith('debug.')) {return 'DEBUG';}
         return 'INFO';
       };
 

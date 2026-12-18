@@ -242,8 +242,8 @@ const mockCreateMockModel = (stateKey: string) => ({
     const item = (mockDbState as any)[stateKey].get(id);
     if (item) {
       if (data && data.tasksRunning && typeof data.tasksRunning === "object") {
-        if (data.tasksRunning.increment) item.tasksRunning = (item.tasksRunning || 0) + data.tasksRunning.increment;
-        if (data.tasksRunning.decrement) item.tasksRunning = Math.max(0, (item.tasksRunning || 0) - data.tasksRunning.decrement);
+        if (data.tasksRunning.increment) {item.tasksRunning = (item.tasksRunning || 0) + data.tasksRunning.increment;}
+        if (data.tasksRunning.decrement) {item.tasksRunning = Math.max(0, (item.tasksRunning || 0) - data.tasksRunning.decrement);}
         const { tasksRunning, ...restData } = data;
         Object.assign(item, restData);
       } else {

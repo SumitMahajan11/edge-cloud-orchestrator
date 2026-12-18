@@ -56,7 +56,7 @@ describe("ML Retraining and Rollout Pipeline", () => {
     await scheduler.mlScheduler.checkHotSwap();
 
     // Verify base model is active
-    let activeModel = await registry.getActiveModel();
+    const activeModel = await registry.getActiveModel();
     expect(activeModel?.version).toBe(baseVersion);
 
     // Seed outcome logs so the incremental updater has data
@@ -180,7 +180,7 @@ describe("ML Retraining and Rollout Pipeline", () => {
     scheduler.driftDetector.reset();
 
     // Active model is currently 1.0.1
-    let activeModel = await registry.getActiveModel();
+    const activeModel = await registry.getActiveModel();
     const currentActiveVersion = activeModel?.version || "1.0.1";
 
     // 1. Seed outcome log
@@ -279,7 +279,7 @@ describe("ML Retraining and Rollout Pipeline", () => {
     scheduler.driftDetector.reset();
 
     // Currently active model might be 1.0.1 or 1.0.0 depending on previous tests
-    let activeModel = await registry.getActiveModel();
+    const activeModel = await registry.getActiveModel();
     const currentActiveVersion = activeModel?.version || "1.0.0";
 
     // Let's trigger critical drift (MAE >= 0.5)

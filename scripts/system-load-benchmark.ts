@@ -52,7 +52,7 @@ function generateNodes(count = 50): NodeState[] {
 }
 
 function scoreNode(node: NodeState): number {
-  if (node.status !== 'ONLINE') return -1;
+  if (node.status !== 'ONLINE') {return -1;}
   const cpuScore = (100 - node.cpuUsagePct) / 100;
   const memScore = (100 - node.memoryUsagePct) / 100;
   const latencyScore = Math.max(0, 1 - node.latencyMs / 100);
@@ -88,7 +88,7 @@ function runLoadTest(totalTasks = 2000): { latencies: number[]; metrics: LoadTes
     const selectedNode = scheduleTask(nodes);
     const taskEnd = performance.now();
 
-    if (selectedNode) successful++;
+    if (selectedNode) {successful++;}
     latencies.push(taskEnd - taskStart);
   }
 
@@ -138,7 +138,7 @@ async function main() {
 
   // Ensure data directory exists
   const dataDir = path.join(process.cwd(), 'data');
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(dataDir)) {fs.mkdirSync(dataDir, { recursive: true });}
 
   // Save JSON output
   const jsonPath = path.join(dataDir, 'load_test_results.json');

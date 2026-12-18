@@ -128,7 +128,7 @@ function runBenchmark(tasks: TaskSpec[]): { results: BenchmarkTaskResult[]; summ
 
     const delayHours = (bestHour - task.submitHour + 24) % 24;
     const isDeferred = delayHours > 0;
-    if (isDeferred) deferredCount++;
+    if (isDeferred) {deferredCount++;}
 
     const baselineCarbonGrams = energyKWh * baselineIntensity;
     const scheduledCarbonGrams = energyKWh * bestIntensity;
@@ -191,7 +191,7 @@ async function main() {
 
   // Ensure data directory exists
   const dataDir = path.join(process.cwd(), 'data');
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(dataDir)) {fs.mkdirSync(dataDir, { recursive: true });}
 
   // Save JSON output
   const jsonPath = path.join(dataDir, 'carbon_benchmark_results.json');
