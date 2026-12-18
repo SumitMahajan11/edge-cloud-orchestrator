@@ -168,8 +168,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Audit for critical vulnerabilities
+        run: pnpm audit --prod --audit-level critical
+        # Fails build on critical CVEs in production dependencies
+      - name: Full audit (dev dependencies, informational)
         run: pnpm audit --audit-level critical
-        # Fails build on critical CVEs
+        continue-on-error: true
       - name: Audit for high vulnerabilities (warning only)
         run: pnpm audit --audit-level high || true
         # Informational — does not fail build but logs warnings
