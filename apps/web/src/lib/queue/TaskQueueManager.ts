@@ -234,7 +234,7 @@ class KafkaQueueAdapter extends QueueAdapter {
   async connect(): Promise<void> {
     try {
       // Dynamic import for Node.js environment
-      // @ts-ignore - Optional dependency
+      // @ts-expect-error -- Optional dependency kafkajs
       const { Kafka } = await import("kafkajs");
 
       const kafka = new Kafka({
@@ -400,7 +400,7 @@ class RabbitMQQueueAdapter extends QueueAdapter {
 
   async connect(): Promise<void> {
     try {
-      // @ts-ignore - Optional dependency
+      // @ts-expect-error -- Optional dependency amqplib
       const amqp = await import("amqplib");
 
       this.connection = await amqp.connect(
@@ -570,7 +570,7 @@ class RedisStreamsAdapter extends QueueAdapter {
 
   async connect(): Promise<void> {
     try {
-      // @ts-ignore - Optional dependency
+      // @ts-expect-error -- Optional dependency redis
       const { createClient } = await import("redis");
 
       this.redisClient = createClient({
@@ -672,6 +672,7 @@ class RedisStreamsAdapter extends QueueAdapter {
 
     // Start reading from group
     const poll = async (): Promise<void> => {
+      // eslint-disable-next-line no-constant-condition -- continuous consumer poll loop
       while (true) {
         try {
           const results = await client.xReadGroup(

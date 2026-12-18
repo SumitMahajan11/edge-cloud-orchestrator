@@ -31,7 +31,7 @@ async function test() {
 
   const extended = scoped.$extends({
     query: {
-      async $allOperations({ model, operation, args, query }: any) {
+      async $allOperations({ model: _model, operation: _operation, args, query }: any) {
         return query(args);
       },
     },

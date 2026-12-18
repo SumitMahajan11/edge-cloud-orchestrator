@@ -234,7 +234,7 @@ class KafkaQueueAdapter extends QueueAdapter {
   async connect(): Promise<void> {
     try {
       // Dynamic import for Node.js environment
-      // @ts-ignore
+      // @ts-expect-error -- Optional dependency kafkajs
       const { Kafka } = await import("kafkajs");
 
       const kafka = new Kafka({
@@ -672,6 +672,7 @@ class RedisStreamsAdapter extends QueueAdapter {
 
     // Start reading from group
     const poll = async (): Promise<void> => {
+      // eslint-disable-next-line no-constant-condition -- continuous consumer poll loop
       while (true) {
         try {
           const results = await client.xReadGroup(

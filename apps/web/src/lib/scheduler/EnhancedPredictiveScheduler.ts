@@ -106,7 +106,7 @@ export class EnhancedPredictiveScheduler {
    */
   private async initializeDatabase(): Promise<void> {
     try {
-      // @ts-ignore - Optional dependency
+      // @ts-expect-error -- Optional dependency pg
       const { Pool } = await import("pg");
 
       this.dbClient = new Pool({

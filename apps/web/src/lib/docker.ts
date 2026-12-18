@@ -74,7 +74,7 @@ class DockerClient {
     name: string;
     cmd?: string[] | undefined;
     env?: string[] | undefined;
-    ports?: Record<string, {}> | undefined;
+    ports?: Record<string, Record<string, never>> | undefined;
     labels?: Record<string, string> | undefined;
     resources?:
       | {
@@ -133,6 +133,7 @@ class DockerClient {
     );
     const logs = await response.text();
     // Docker logs have an 8-byte header, strip it
+    // eslint-disable-next-line no-control-regex -- strips Docker 8-byte multiplexed stream header
     return logs.replace(/[\x00-\x08]/g, "").trim();
   }
 

@@ -107,8 +107,7 @@ async function customFetch(
   let attempt = 0;
   let refreshed = false;
 
-  const url = input instanceof Request ? input.url : String(input);
-
+  // eslint-disable-next-line no-constant-condition -- retry loop exits via return or throw
   while (true) {
     // When the @hey-api/openapi-ts client calls customFetch, it passes
     // a fully-constructed Request object as `input` and undefined as `init`.

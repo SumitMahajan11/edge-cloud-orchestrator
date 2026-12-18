@@ -607,7 +607,6 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
       const topic = targetTopic || defaultTopic;
 
-      // @ts-ignore
       const { EventBus } = await import('@edgecloud/event-bus');
       const { env } = await import('../config/env.js');
       const eventBus = new EventBus({
@@ -725,7 +724,6 @@ export default async function adminRoutes(fastify: FastifyInstance) {
         };
       }
 
-      // @ts-ignore
       const { EventBus } = await import('@edgecloud/event-bus');
       const { env } = await import('../config/env.js');
       const eventBus = new EventBus({
@@ -957,7 +955,6 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       });
 
       try {
-        // @ts-ignore
         const { EventBus } = await import('@edgecloud/event-bus');
         const { env } = await import('../config/env.js');
         const eventBus = new EventBus({
