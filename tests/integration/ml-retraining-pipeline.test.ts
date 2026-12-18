@@ -8,7 +8,6 @@ import fs from "fs";
 import path from "path";
 import {
   createTestNode,
-  createTestTask,
   setupTestApp,
   teardownTestApp,
   type TestContext,

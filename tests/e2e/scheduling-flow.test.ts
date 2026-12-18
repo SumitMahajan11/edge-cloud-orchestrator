@@ -1,4 +1,5 @@
 import axios from "axios";
+import { createRequire } from "module";
 import Fastify from "fastify";
 import {
   afterAll,
@@ -59,7 +60,7 @@ const TASK_SERVICE_PORT = 4011;
 const AGENT_PORT = 4012;
 
 // Shared state for mocks
-const mockKafkaHandlers: Map<string, Function[]> = new Map();
+const mockKafkaHandlers: Map<string, Array<(...args: unknown[]) => unknown>> = new Map();
 
 // Mock jsonwebtoken
 vi.mock("jsonwebtoken", () => ({
@@ -73,7 +74,7 @@ vi.mock("jsonwebtoken", () => ({
           tenantId: "default",
         };
       }
-      return require("jsonwebtoken").verify(token, "a".repeat(32));
+      return createRequire(import.meta.url)("jsonwebtoken").verify(token, "a".repeat(32));
     }),
     sign: vi.fn().mockReturnValue("mock-token"),
   },
@@ -244,7 +245,7 @@ const mockCreateMockModel = (stateKey: string) => ({
       if (data && data.tasksRunning && typeof data.tasksRunning === "object") {
         if (data.tasksRunning.increment) {item.tasksRunning = (item.tasksRunning || 0) + data.tasksRunning.increment;}
         if (data.tasksRunning.decrement) {item.tasksRunning = Math.max(0, (item.tasksRunning || 0) - data.tasksRunning.decrement);}
-        const { tasksRunning, ...restData } = data;
+        const { tasksRunning: _tasksRunning, ...restData } = data;
         Object.assign(item, restData);
       } else {
         Object.assign(item, data);

@@ -9,8 +9,7 @@
  * - Webhooks
  */
 
-// @ts-nocheck
-// This file contains seed data that requires schema alignment for full type safety
+// @ts-nocheck -- This file contains seed data that requires schema alignment for full type safety
 
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';

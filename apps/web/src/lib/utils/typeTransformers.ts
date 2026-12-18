@@ -203,7 +203,7 @@ export function transformTaskFromApi(apiTask: any): Task {
 export function transformTaskToApi(task: Partial<Task>): any {
   const mappedType = task.type
     ? TASK_TYPE_REVERSE_MAP[task.type] ||
-      task.type.toUpperCase().replace(/[\s\-\/]/g, "_")
+      task.type.toUpperCase().replace(/[\s\-/]/g, "_")
     : "MODEL_INFERENCE";
   return {
     name: task.name,
