@@ -135,6 +135,9 @@ importers:
       '@edgecloud/circuit-breaker':
         specifier: workspace:*
         version: link:../../packages/circuit-breaker
+      '@edgecloud/event-bus':
+        specifier: workspace:*
+        version: link:../../packages/event-bus
       '@edgecloud/ml-scheduler':
         specifier: workspace:*
         version: link:../../packages/ml-scheduler
