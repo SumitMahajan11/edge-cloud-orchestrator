@@ -9,8 +9,8 @@
  * - Webhooks
  */
 
-// @ts-nocheck
-// This file contains seed data that requires schema alignment for full type safety
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- TODO: seed predates the tenant schema (nodes are created without tenantId); fix in a separate PR
+// @ts-nocheck -- This file contains seed data that requires schema alignment for full type safety
 
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';

@@ -70,7 +70,7 @@ async function verifyBackpressure() {
       "[Test] Attempting to submit CRITICAL priority task while load is high...",
     );
     try {
-      const response = await axios.post(
+      await axios.post(
         `${API_URL}/v1/tasks`,
         {
           name: "Urgent Fix",

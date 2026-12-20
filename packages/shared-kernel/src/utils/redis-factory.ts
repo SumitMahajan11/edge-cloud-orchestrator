@@ -22,7 +22,6 @@ export class RedisFactory {
   ): Promise<Redis> {
     if (process.env.FORCE_MOCK_REDIS === "true") {
       logger.info("Initializing Redis Mock (FORCE_MOCK_REDIS=true)");
-      // @ts-ignore
       const MockRedis = (await import("ioredis-mock")).default;
       return new MockRedis(options) as unknown as Redis;
     }

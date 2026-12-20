@@ -28,6 +28,7 @@ export const registerSchema = z.object({
     .trim()
     .min(2, 'Name must be at least 2 characters')
     .max(100)
+    // eslint-disable-next-line no-useless-escape -- escape kept so the serialized OpenAPI pattern stays byte-identical to openapi-v2.yml
     .regex(/^[a-zA-Z\s\-\.]+$/, 'Name contains invalid characters'),
 });
 
@@ -80,6 +81,7 @@ export const createNodeSchema = z.object({
     .trim()
     .min(1)
     .max(200)
+    // eslint-disable-next-line no-useless-escape -- escape kept so the serialized OpenAPI pattern stays byte-identical to openapi-v2.yml
     .regex(/^[a-zA-Z0-9\s\-_,\.]+$/, 'Location contains invalid characters'),
   region: z
     .string()
@@ -87,6 +89,7 @@ export const createNodeSchema = z.object({
     .min(1)
     .max(50)
     .regex(
+      // eslint-disable-next-line no-useless-escape -- escape kept so the serialized OpenAPI pattern stays byte-identical to openapi-v2.yml
       /^[a-z0-9\-]+$/,
       'Region must be lowercase alphanumeric with hyphens',
     ),

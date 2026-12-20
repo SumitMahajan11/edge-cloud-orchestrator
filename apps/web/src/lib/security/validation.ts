@@ -221,6 +221,7 @@ class InputSanitizer {
 
   // Remove control characters
   static removeControlChars(input: string): string {
+    // eslint-disable-next-line no-control-regex -- intentionally strips ASCII/C1 control characters
     return input.replace(/[\x00-\x1F\x7F-\x9F]/g, "");
   }
 

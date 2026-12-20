@@ -318,7 +318,7 @@ export class LeaderElection {
    */
   private async connectRedis(url: string): Promise<unknown> {
     try {
-      // @ts-ignore - Optional dependency
+      // @ts-expect-error -- Optional dependency redis
       const { createClient } = await import("redis");
 
       const client = createClient({ url });

@@ -14,8 +14,6 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 
-const API_BASE = 'http://localhost:3090';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@demo-org.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD;
 if (!ADMIN_PASSWORD) {
   throw new Error('ADMIN_PASSWORD (or SEED_ADMIN_PASSWORD) environment variable is required');
