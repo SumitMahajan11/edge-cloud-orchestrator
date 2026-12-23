@@ -61,6 +61,7 @@ export class CircuitBreaker extends EventEmitter {
     if (this.state === "HALF_OPEN") {
       if (this.halfOpenCalls >= this.config.halfOpenMaxCalls) {
         this.rejectedCalls++;
+        this.emit("rejected", { name: this.config.name });
         throw new CircuitBreakerOpenError(this.config.name);
       }
       this.halfOpenCalls++;

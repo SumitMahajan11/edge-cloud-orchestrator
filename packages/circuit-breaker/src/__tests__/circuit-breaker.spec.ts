@@ -232,9 +232,7 @@ describe("CircuitBreaker Unit Tests", () => {
       expect(breaker.getMetrics().failures).toBe(0);
     });
 
-    // TODO: fix tracked in https://github.com/SumitMahajan11/edge-cloud-orchestrator/issues/75
-    // HALF_OPEN rejections increment rejectedCalls but do not emit("rejected"), unlike OPEN rejections.
-    it.fails("should reject calls exceeding halfOpenMaxCalls in HALF_OPEN state", async () => {
+    it("should reject calls exceeding halfOpenMaxCalls in HALF_OPEN state", async () => {
       breaker.forceTransition("HALF_OPEN"); // halfOpenMaxCalls = 2
 
       // Create unresolved promises to simulate in-flight/consecutive probes

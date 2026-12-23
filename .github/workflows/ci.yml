@@ -75,6 +75,7 @@ jobs:
           NODE_ENV: test
           FORCE_MOCK_DB: true
           FORCE_MOCK_REDIS: true
+          REQUEST_SIGNATURE_SECRET: test-signature-secret-at-least-32-chars # gitleaks:allow
 
       - name: 5. Database Migration Verification Gate
         run: |
@@ -99,6 +100,7 @@ jobs:
           # Fake CI-only values; no real secret.
           JWT_SECRET: test-secret-at-least-32-characters-long # gitleaks:allow
           ENCRYPTION_KEY: test-key-at-least-32-characters-long # gitleaks:allow
+          REQUEST_SIGNATURE_SECRET: test-signature-secret-at-least-32-chars # gitleaks:allow
 
       - name: 6. Integration tests (with Testcontainers)
         run: pnpm run test:integration
@@ -122,6 +124,7 @@ jobs:
           REDIS_URL: redis://localhost:6379
           JWT_SECRET: test-secret-at-least-32-characters-long
           ENCRYPTION_KEY: test-key-at-least-32-characters-long
+          REQUEST_SIGNATURE_SECRET: test-signature-secret-at-least-32-chars # gitleaks:allow
           NODE_ENV: test
 
       - name: 8. Dependency graph check (depcruise)

@@ -21,6 +21,7 @@ describe('Security Configuration', () => {
       getSecret: async (key: string) => {
         if (key === 'JWT_SECRET') {return 'a'.repeat(32);}
         if (key === 'ENCRYPTION_KEY') {return 'b'.repeat(32);}
+        if (key === 'REQUEST_SIGNATURE_SECRET') {return 'c'.repeat(32);}
         if (key === 'DATABASE_URL')
           {return 'postgresql://localhost:5432/test?sslmode=require';}
         if (key === 'ALLOWED_ORIGINS')

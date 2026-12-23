@@ -23,6 +23,7 @@ export function configureForProductionTest(): Record<
   // Using 'a'.repeat(32) guarantees no substring matches
   process.env.JWT_SECRET = 'a'.repeat(32);
   process.env.ENCRYPTION_KEY = 'b'.repeat(32);
+  process.env.REQUEST_SIGNATURE_SECRET = 'c'.repeat(32);
 
   // Database URL with required SSL flag for production validation
   process.env.DATABASE_URL = 'postgresql://localhost:5432/db?sslmode=require';

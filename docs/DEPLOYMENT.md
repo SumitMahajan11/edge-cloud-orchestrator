@@ -1,41 +1,50 @@
 # Deployment Guide
 
-> **Note:** The legacy Kubernetes/ArgoCD deployment infrastructure has been decommissioned. The Edge Cloud Orchestrator is deployed via **Railway**.
-> For full details, see the [Deployment Reconciliation Report](../DEPLOYMENT_RECONCILIATION.md).
+> **Note:** Legacy Kubernetes/ArgoCD and Railway deployments are no longer used. The active deployment runs the API (`apps/api`) on **Render (Free)** and the web frontend (`apps/web`) on **Vercel**.
 
-## Production Environment
-*   **Host**: `edge-cloud-orchestrator-production.up.railway.app`
-*   **Method**: Railway GitHub Integration (automatic builds on commits to the `main` branch).
+## Production Architecture
 
-## Configured Services on Railway
-1.  **Fastify API Monolith** (Port `3090`)
-    *   Exposed as the central control plane backend.
-    *   Connects to managed PostgreSQL and Redis instances.
-2.  **API Gateway (OpenResty)** (Port `443` over TCP Proxy)
-    *   Terminates TLS and executes mutual TLS (mTLS) verification for edge node agent authorization.
-    *   Proxies validated requests to the API monolith.
+| Component | Platform | Notes |
+| --- | --- | --- |
+| **API Control Plane** (`apps/api`) | **Render Free** (Docker) | Built from `apps/api/Dockerfile` (only `apps/api` is deployed on Render); `SECRET_BACKEND=env` |
+| **Web Frontend** (`apps/web`) | **Vercel** | Deployed at `https://edge-cloud-orchestrator-web-swart.vercel.app` |
+| **PostgreSQL** | **Neon** | Managed serverless PostgreSQL (`DATABASE_URL`) |
+| **Redis** | **Upstash** | Managed serverless Redis (`REDIS_URL`) |
 
-## Environment Variables Configuration
+## Render Configuration (`apps/api`)
+* **Runtime**: Docker (`apps/api/Dockerfile`, build context: repository root `.`)
+* **Triggers**: Automatic deploys on pushes to `main` via GitHub integration.
+* **Secret Backend**: `SECRET_BACKEND=env` (secrets supplied through Render environment variables).
 
-The following variables are configured directly in the Railway dashboard:
+### Environment Variables (Render Dashboard)
 
-### Database & Cache
-*   `DATABASE_URL`: PostgreSQL connection string.
-*   `REDIS_URL`: Redis connection string.
+#### Database & Cache
+* `DATABASE_URL`: Neon PostgreSQL connection string.
+* `REDIS_URL`: Upstash Redis connection string.
 
-### Authentication & Secrets
-*   `JWT_SECRET`: Secret key for signing web/client access tokens.
+#### Authentication & Security
+* `NODE_ENV`: `production`
+* `JWT_SECRET`: Secret key for signing web/client access tokens (minimum 32 characters).
+* `ENCRYPTION_KEY`: AES-256 encryption key (minimum 32 characters).
+* `REQUEST_SIGNATURE_SECRET`: Shared HMAC secret for signing requests sent to edge agents (required in production; minimum 32 characters).
+* `SECRET_BACKEND`: `env`
 
-### mTLS & Proxy Settings
-*   `TRUST_X_CLIENT_CERT`: Set to `true` on the API service to parse client certificates from the gateway.
-*   `TRUST_PROXY`: Restricts certificate processing to internal gateway IPs (e.g. `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7`).
-*   `SSL_SERVER_CERT`: Base64-encoded wildcard/domain server certificate for mTLS negotiation.
-*   `SSL_SERVER_KEY`: Base64-encoded server private key for mTLS negotiation.
+#### Networking & CORS
+* `ALLOWED_ORIGINS`: Comma-separated allowed origins (includes `https://edge-cloud-orchestrator-web-swart.vercel.app`).
+
+#### Optional Integrations
+* `KAFKA_BROKERS`: Omit when Kafka is not deployed; the health check reports Kafka as `disabled` when unset.
+
+## Vercel Configuration (`apps/web`)
+* **Root Directory**: `apps/web`
+* **Framework**: Next.js
+* **Production URL**: `https://edge-cloud-orchestrator-web-swart.vercel.app`
+* Configure the frontend API base URL environment variable in the Vercel dashboard to point to the Render API service URL.
 
 ---
 
 ## Verifying Deployment
-To verify the state of the active deployment, curl the health endpoint of the API monolith:
+Check the API health endpoint on your Render service URL:
 ```bash
-curl https://edge-cloud-orchestrator-production.up.railway.app/health
+curl https://<your-render-service>.onrender.com/health
 ```

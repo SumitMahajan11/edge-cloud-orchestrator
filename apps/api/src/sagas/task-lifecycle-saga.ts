@@ -454,6 +454,12 @@ export function createTaskLifecycleSaga(
               image,
             };
 
+            if (!env.REQUEST_SIGNATURE_SECRET) {
+              throw new Error(
+                'REQUEST_SIGNATURE_SECRET must be configured to sign agent requests',
+              );
+            }
+
             const signature = crypto
               .createHmac('sha256', env.REQUEST_SIGNATURE_SECRET)
               .update(JSON.stringify(payload))
