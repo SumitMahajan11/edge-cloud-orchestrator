@@ -112,17 +112,17 @@ Open `http://localhost:5173` in your browser.
 
 The following items are out of scope or remain known limitations in the final version:
 
-- **Not implemented features & research** (closed as not planned):
+- **Not implemented features & research**:
   - **#27** Full GPU workload scheduling (`gpuModel` / `gpuMemoryMb`)
   - **#28** gRPC streaming for agent heartbeats (agents use HTTP polling)
   - **#29** WASM task runtime on edge agents
   - **#30** Time-series partitioning for the `NodeMetric` table
   - **#31** Automated MLOps retraining pipeline on drift detection
-  - **#35** TimescaleDB vs Postgres partitioning research evaluation
-  - **#36** Federated learning feasibility across heterogeneous Rust edge agents (`scripts/fl-simulator.ts` is simulation-only)
+  - **#35** TimescaleDB vs Postgres partitioning — feasibility study only ([`docs/research/timescaledb-vs-postgres-partitioning.md`](docs/research/timescaledb-vs-postgres-partitioning.md)); neither weekly 30-day native partitioning nor TimescaleDB is implemented
+  - **#36** Federated learning across heterogeneous Rust edge agents — feasibility study only ([`docs/research/federated-learning-edge-agents.md`](docs/research/federated-learning-edge-agents.md)); `scripts/fl-simulator.ts` is simulation-only and `tract-onnx` agents do not support local training
   - **#37** Multi-region HA with Postgres streaming replication
-  - **#41** Per-tenant EU CSRD carbon compliance CSV export
-- **#102 Docker image sizes**: Original targets (`api` 200 MB / `agent` 20 MB) were not met in local Docker builds. Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
+- **Carbon CSV export (#41)**: `GET /v2/carbon/export` provides a tenant-scoped **CSV export** with formula-injection protection. It is **not** a CSRD compliance certification.
+- **#102 Docker image sizes** (remains open): Original API target (200 MB) is not met. Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
 - **ESLint warnings**: 0 errors, ~2,135–2,206 warnings remain across the monorepo (gated by `--max-warnings=2207`).
 - **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
 

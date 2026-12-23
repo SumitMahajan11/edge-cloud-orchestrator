@@ -240,6 +240,107 @@ export default async function carbonRoutes(fastify: FastifyInstance) {
     },
   );
 
+  // GET /api/v2/carbon/export
+  fastify.get(
+    '/export',
+    {
+      preHandler: [
+        fastify.authenticate,
+        fastify.requirePermission(Permissions.CARBON_READ),
+      ],
+      schema: {
+        tags: ['carbon'],
+        summary: 'Export tenant carbon metrics as CSV',
+        querystring: zodToFastifySchema(carbonReportQuerySchema),
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) {
+        return reply.status(400).send({
+          error: 'A tenant context is required for carbon CSV exports',
+        });
+      }
+
+      const { from, to } =
+        (request.query as { from?: string; to?: string }) || {};
+      const startDate = from
+        ? new Date(from)
+        : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const endDate = to ? new Date(to) : new Date();
+
+      const records = (await request.tPrisma.carbonRecord.findMany({
+        where: {
+          tenantId,
+          recordedAt: { gte: startDate, lte: endDate },
+        },
+        orderBy: { recordedAt: 'asc' },
+      })) as Array<{
+        estimatedWatts: number;
+        durationMs: number;
+        carbonIntensity: number;
+        estimatedGco2eq: number;
+      }>;
+
+      const totalEnergyKwh = records.reduce(
+        (total, record) =>
+          total + (record.estimatedWatts * record.durationMs) / 3_600_000_000,
+        0,
+      );
+      const weightedIntensity = records.reduce(
+        (total, record) =>
+          total +
+          record.carbonIntensity *
+            ((record.estimatedWatts * record.durationMs) / 3_600_000_000),
+        0,
+      );
+      const carbonIntensityGCO2KWh = totalEnergyKwh
+        ? weightedIntensity / totalEnergyKwh
+        : 0;
+      const totalCarbonScope2EmissionsKg = records.reduce(
+        (total, record) => total + record.estimatedGco2eq / 1000,
+        0,
+      );
+
+      // Guard against CSV formula injection by prefixing cells that start with
+      // spreadsheet formula trigger characters (=, +, -, @, tab, CR).
+      const csvCell = (value: string | number) => {
+        const raw = String(value);
+        const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+      const headers = [
+        'TenantID',
+        'PeriodStart',
+        'PeriodEnd',
+        'TotalEnergyKWh',
+        'CarbonIntensityGCO2KWh',
+        'TotalCarbonScope2EmissionsKg',
+      ].join(',');
+      const row = [
+        tenantId,
+        startDate.toISOString(),
+        endDate.toISOString(),
+        totalEnergyKwh.toFixed(6),
+        carbonIntensityGCO2KWh.toFixed(6),
+        totalCarbonScope2EmissionsKg.toFixed(6),
+      ]
+        .map(csvCell)
+        .join(',');
+      const csv = [headers, row].join('\n');
+
+      return reply
+        .header('Content-Type', 'text/csv')
+        .header(
+          'Content-Disposition',
+          `attachment; filename="carbon-export-${
+            startDate.toISOString().split('T')[0]
+          }-to-${endDate.toISOString().split('T')[0]}.csv"`,
+        )
+        .send(csv);
+    },
+  );
+
   // GET /api/v2/carbon/report
   fastify.get(
     '/report',
