@@ -51,7 +51,7 @@ const envSchema = baseEnvSchema.extend({
   REQUEST_SIGNATURE_SECRET: z
     .string()
     .min(32, 'REQUEST_SIGNATURE_SECRET must be at least 32 characters')
-    .default('your-agent-signature-secret-minimum-32-chars'),
+    .optional(),
 
 
   // --- Rate Limiting & Auth Policy ---
@@ -185,6 +185,14 @@ const envSchema = baseEnvSchema.extend({
     .string()
     .transform((v) => v === 'true')
     .default('false'),
+}).superRefine((data, ctx) => {
+  if (data.NODE_ENV === 'production' && !data.REQUEST_SIGNATURE_SECRET) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['REQUEST_SIGNATURE_SECRET'],
+      message: 'REQUEST_SIGNATURE_SECRET is required in production',
+    });
+  }
 });
 
 /**

@@ -8,6 +8,7 @@
 import { PrismaClient } from '@prisma/client';
 import { EventEmitter } from 'eventemitter3';
 import Redis from 'ioredis';
+import { Kafka } from 'kafkajs';
 import type { Logger } from 'pino';
 import { env } from '../config/env';
 import {
@@ -31,7 +32,7 @@ export interface HealthStatus {
 }
 
 export interface ComponentHealth {
-  status: 'healthy' | 'degraded' | 'unhealthy';
+  status: 'healthy' | 'degraded' | 'unhealthy' | 'disabled';
   latency?: number;
   message?: string;
   details?: Record<string, unknown>;
@@ -246,6 +247,9 @@ export class HealthMonitor extends EventEmitter {
       );
 
       for (const [component, health] of Object.entries(checks)) {
+        if (health.status === 'disabled') {
+          continue;
+        }
         componentHealthGauge.set(
           { component },
           health.status === 'healthy'
@@ -338,23 +342,54 @@ export class HealthMonitor extends EventEmitter {
    */
   private async checkKafka(): Promise<ComponentHealth> {
     const timer = checkLatencyHistogram.startTimer({ component: 'kafka' });
+    const rawBrokers = process.env.KAFKA_BROKERS?.trim();
+
+    if (!rawBrokers) {
+      timer();
+      checkCounter.inc({ component: 'kafka', status: 'disabled' });
+      return {
+        status: 'disabled',
+        message: 'Kafka not configured (KAFKA_BROKERS not set)',
+      };
+    }
+
+    const brokers = rawBrokers
+      .split(',')
+      .map((broker) => broker.trim())
+      .filter(Boolean);
+
+    if (brokers.length === 0) {
+      timer();
+      checkCounter.inc({ component: 'kafka', status: 'disabled' });
+      return {
+        status: 'disabled',
+        message: 'Kafka not configured (KAFKA_BROKERS is empty)',
+      };
+    }
+
+    const kafka = new Kafka({
+      clientId: 'health-monitor',
+      brokers,
+      connectionTimeout: this.config.timeoutMs,
+      requestTimeout: this.config.timeoutMs,
+      retry: { retries: 0 },
+    });
+    const admin = kafka.admin();
 
     try {
-      // Check if we can connect to Kafka
-      // This is a simplified check - in production, use admin client
-      const kafkaConnected = await this.redis.get('kafka:connected');
+      const start = Date.now();
+      await admin.connect();
+      await admin.fetchTopicMetadata();
+      const latency = Date.now() - start;
 
       timer();
+      checkCounter.inc({ component: 'kafka', status: 'healthy' });
 
-      // eslint-disable-next-line no-constant-condition -- intentionally assumes Kafka connected until admin client check is implemented
-      if (kafkaConnected === 'true' || true) {
-        // Assume connected for now
-        checkCounter.inc({ component: 'kafka', status: 'healthy' });
-        return {
-          status: 'healthy',
-          message: 'Kafka connection OK',
-        };
-      }
+      return {
+        status: latency < 500 ? 'healthy' : 'degraded',
+        latency,
+        message: 'Kafka connection OK',
+      };
     } catch (error) {
       timer();
       checkCounter.inc({ component: 'kafka', status: 'unhealthy' });
@@ -363,6 +398,8 @@ export class HealthMonitor extends EventEmitter {
         status: 'unhealthy',
         message: `Kafka error: ${(error as Error).message}`,
       };
+    } finally {
+      await admin.disconnect().catch(() => {});
     }
   }
 

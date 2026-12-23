@@ -96,6 +96,39 @@ describe("CircuitBreaker core logic", () => {
 
     expect(breaker.getState()).toBe("OPEN");
   });
+
+  it("should emit rejected event when HALF_OPEN exceeds halfOpenMaxCalls", async () => {
+    const limitedBreaker = new CircuitBreaker({
+      failureThreshold: 3,
+      resetTimeout: 100,
+      successThreshold: 2,
+      halfOpenMaxCalls: 1,
+      name: "half-open-limited",
+    });
+    limitedBreaker.forceTransition("HALF_OPEN");
+
+    const rejectedSpy = vi.fn();
+    limitedBreaker.on("rejected", rejectedSpy);
+
+    let resolveInFlight!: (val: string) => void;
+    const slowFn = () =>
+      new Promise<string>((resolve) => {
+        resolveInFlight = resolve;
+      });
+
+    const firstCall = limitedBreaker.execute(slowFn);
+
+    await expect(
+      limitedBreaker.execute(vi.fn().mockResolvedValue("extra")),
+    ).rejects.toThrow(CircuitBreakerOpenError);
+
+    expect(rejectedSpy).toHaveBeenCalledTimes(1);
+    expect(rejectedSpy).toHaveBeenCalledWith({ name: "half-open-limited" });
+    expect(limitedBreaker.getMetrics().rejectedCalls).toBe(1);
+
+    resolveInFlight("done");
+    await expect(firstCall).resolves.toBe("done");
+  });
 });
 
 describe("RedisCircuitBreakerSync and Redis Unavailability (Fail Open)", () => {
