@@ -523,7 +523,11 @@ describe("CircuitBreaker Unit Tests", () => {
         on: vi.fn(),
       };
       registry = new CircuitBreakerRegistry();
-      sync = new RedisCircuitBreakerSync(mockRedis);
+      sync = new RedisCircuitBreakerSync(
+        mockRedis as unknown as ConstructorParameters<
+          typeof RedisCircuitBreakerSync
+        >[0],
+      );
     });
 
     it("should publish state changes with metadata and TTL", async () => {
@@ -595,7 +599,12 @@ describe("CircuitBreaker Unit Tests", () => {
         },
       );
 
-      await sync.subscribeToStateChanges(registry, mockSubscriber);
+      await sync.subscribeToStateChanges(
+        registry,
+        mockSubscriber as unknown as Parameters<
+          typeof sync.subscribeToStateChanges
+        >[1],
+      );
       expect(mockSubscriber.subscribe).toHaveBeenCalledWith("circuit_breaker:state_change");
       expect(messageHandler).toBeDefined();
 
