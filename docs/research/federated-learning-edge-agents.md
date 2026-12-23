@@ -15,7 +15,7 @@ If the Rust agent must train locally, the project needs a separate training-capa
 ## Verified repository fit
 
 - **ML scheduler (`packages/ml-scheduler/package.json`):** Depends on `@tensorflow/tfjs-node` (`^4.15.0`).
-- **Central aggregator (`packages/ml-scheduler/src/federated-aggregator.ts`):** Implements sample-count-weighted delta aggregation (`Float32Array` flat buffers), constructs a dense TensorFlow.js sequential model with 12 input features (layer shapes `[12, 32]`, `[32]`, `[32, 16]`, `[16]`, `[16, 1]`, `[1]` — 961 parameters total), uploads weights via `ModelStorageService`, and promotes a new model version via `ModelRegistry.promoteModel`. *Note: the `mae: 0.08` written to model metadata is currently hardcoded/simulated.*
+- **Central aggregator (`packages/ml-scheduler/src/federated-aggregator.ts`):** Implements sample-count-weighted delta aggregation (`Float32Array` flat buffers), constructs a dense TensorFlow.js sequential model with 12 input features (layer shapes `[12, 32]`, `[32]`, `[32, 16]`, `[16]`, `[16, 1]`, `[1]` — 961 parameters total), uploads weights via `ModelStorageService`, and promotes a new model version via `ModelRegistry.promoteModel`. *Note: aggregation does not run a held-out evaluation dataset; metadata records `mae: null` and `mae_status: "not evaluated"`.*
 - **Database models (`apps/api/prisma/schema.prisma`):** Defines `FederatedRound` and `FederatedWeightSubmission`.
 - **API routes:** `apps/api/src/routes/ml.ts` exposes `/federated/weights/upload` and triggers `FederatedAggregator`, and `apps/api/src/routes/federated-learning.ts` exposes `/models/:id/weights`.
 - **Simulation:** `scripts/fl-simulator.ts` exists for simulation-only experiments.

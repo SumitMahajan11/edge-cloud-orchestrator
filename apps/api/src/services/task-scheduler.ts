@@ -1695,7 +1695,7 @@ export class TaskScheduler extends EventEmitter {
 
         // Compare against active model's MAE
         const activeMetadata = await this.modelRegistry.getActiveModel();
-        const activeMAE = activeMetadata ? activeMetadata.mae : 999;
+        const activeMAE = activeMetadata?.mae ?? 999;
 
         // Promote or reject
         if (shadowMAE <= activeMAE || shadowMAE <= 0.35) {
@@ -2508,7 +2508,7 @@ export class TaskScheduler extends EventEmitter {
     return {
       version: active.version,
       trainedAt: active.created_at,
-      accuracy: 1 - active.mae,
+      accuracy: active.mae !== null ? 1 - active.mae : null,
       fallbackRate: 0.05, // last 1 hour placeholder
       lastUpdatedAt: active.created_at,
       modelType: active.algorithm || 'XGBoost',
@@ -2613,7 +2613,13 @@ export class TaskScheduler extends EventEmitter {
         }
 
         const activeMetadata = await this.modelRegistry.getActiveModel();
-        if (activeMetadata && newMetadata.mae > activeMetadata.mae && newMetadata.mae > 0.35) {
+        if (
+          activeMetadata &&
+          activeMetadata.mae !== null &&
+          newMetadata.mae !== null &&
+          newMetadata.mae > activeMetadata.mae &&
+          newMetadata.mae > 0.35
+        ) {
           // Reject immediately if new model has worse accuracy than active AND is above the 0.35 safety threshold
           throw new Error(`Newly trained model rejected: MAE (${newMetadata.mae}) is worse than active model (${activeMetadata.mae})`);
         }

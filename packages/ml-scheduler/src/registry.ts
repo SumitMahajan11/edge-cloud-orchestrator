@@ -8,7 +8,8 @@ const logger = createLogger("ml-model-registry");
 export interface ModelMetadata {
   version: string;
   algorithm: string;
-  mae: number;
+  mae: number | null;
+  mae_status?: string;
   features: string[];
   created_at: string;
   artifact_path: string;

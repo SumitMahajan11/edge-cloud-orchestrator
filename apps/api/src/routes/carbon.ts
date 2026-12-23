@@ -8,6 +8,20 @@ import {
 } from '../schemas/index.js';
 
 /**
+ * Format a CSV cell with formula-injection protection.
+ * Legitimate numeric values (including negative numbers) are left unprefixed.
+ */
+export function formatCsvCell(value: string | number): string {
+  const raw = String(value);
+  const isNumeric =
+    typeof value === 'number'
+      ? Number.isFinite(value)
+      : /^-?\d+(?:\.\d+)?$/.test(raw);
+  const safe = !isNumeric && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/**
  * Carbon & Eco-Scheduling Routes (v2)
  */
 export default async function carbonRoutes(fastify: FastifyInstance) {
@@ -302,13 +316,6 @@ export default async function carbonRoutes(fastify: FastifyInstance) {
         0,
       );
 
-      // Guard against CSV formula injection by prefixing cells that start with
-      // spreadsheet formula trigger characters (=, +, -, @, tab, CR).
-      const csvCell = (value: string | number) => {
-        const raw = String(value);
-        const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-        return `"${safe.replace(/"/g, '""')}"`;
-      };
       const headers = [
         'TenantID',
         'PeriodStart',
@@ -325,7 +332,7 @@ export default async function carbonRoutes(fastify: FastifyInstance) {
         carbonIntensityGCO2KWh.toFixed(6),
         totalCarbonScope2EmissionsKg.toFixed(6),
       ]
-        .map(csvCell)
+        .map(formatCsvCell)
         .join(',');
       const csv = [headers, row].join('\n');
 

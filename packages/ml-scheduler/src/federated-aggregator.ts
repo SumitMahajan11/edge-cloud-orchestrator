@@ -211,11 +211,12 @@ export class FederatedAggregator {
       }
     }
 
-    // Save metadata
+    // Save metadata (no held-out evaluation dataset is run during aggregation)
     const metadata = {
       version,
       algorithm: tf ? "TF" : "VanillaJS",
-      mae: 0.08, // Simulated improved error metric
+      mae: null as number | null,
+      mae_status: "not evaluated",
       features: [
         "cpu_usage_pct",
         "ram_usage_pct",
