@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![Rust](https://img.shields.io/badge/Rust-1.x-orange.svg)](https://www.rust-lang.org/)
 
-The **Edge-Cloud Compute Orchestrator** is a production-grade distributed edge-cloud orchestration platform designed for intelligent task scheduling, real-time workload execution, and resilient system management across heterogeneous edge nodes and cloud infrastructure.
+The **Edge-Cloud Compute Orchestrator** is a distributed edge-cloud orchestration platform designed for task scheduling, workload execution, and resilient system management across edge nodes and cloud infrastructure.
 
 ## Architecture
 
@@ -107,6 +107,24 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser.
+
+## Not implemented / Known limitations
+
+The following items are out of scope or remain known limitations in the final version:
+
+- **Not implemented features & research** (closed as not planned):
+  - **#27** Full GPU workload scheduling (`gpuModel` / `gpuMemoryMb`)
+  - **#28** gRPC streaming for agent heartbeats (agents use HTTP polling)
+  - **#29** WASM task runtime on edge agents
+  - **#30** Time-series partitioning for the `NodeMetric` table
+  - **#31** Automated MLOps retraining pipeline on drift detection
+  - **#35** TimescaleDB vs Postgres partitioning research evaluation
+  - **#36** Federated learning feasibility across heterogeneous Rust edge agents (`scripts/fl-simulator.ts` is simulation-only)
+  - **#37** Multi-region HA with Postgres streaming replication
+  - **#41** Per-tenant EU CSRD carbon compliance CSV export
+- **#102 Docker image sizes**: Original targets (`api` 200 MB / `agent` 20 MB) were not met in local Docker builds. Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
+- **ESLint warnings**: 0 errors, ~2,135–2,206 warnings remain across the monorepo (gated by `--max-warnings=2207`).
+- **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
 
 ## License
 

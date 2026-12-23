@@ -106,6 +106,8 @@ process.env.NODE_ENV = process.env.NODE_ENV || "test";
 process.env.LOG_LEVEL = process.env.LOG_LEVEL || "fatal";
 process.env.JWT_SECRET = process.env.JWT_SECRET || "a".repeat(32);
 process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "b".repeat(32);
+process.env.REQUEST_SIGNATURE_SECRET =
+  process.env.REQUEST_SIGNATURE_SECRET || "c".repeat(32);
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ||
   "postgresql://test:test@localhost:5432/test_db?sslmode=require";

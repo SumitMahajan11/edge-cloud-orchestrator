@@ -158,6 +158,7 @@ vi.mock("kafkajs", () => ({
     admin: vi.fn().mockReturnValue({
       connect: vi.fn().mockResolvedValue(undefined),
       disconnect: vi.fn().mockResolvedValue(undefined),
+      fetchTopicMetadata: vi.fn().mockResolvedValue({ topics: [] }),
       listTopics: vi.fn().mockResolvedValue([]),
       createTopics: vi.fn().mockResolvedValue(true),
     }),
@@ -390,10 +391,18 @@ vi.mock("kafkajs", () => {
     run: async () => {},
     disconnect: async () => {},
   };
+  const mockAdmin = {
+    connect: async () => {},
+    disconnect: async () => {},
+    fetchTopicMetadata: async () => ({ topics: [] }),
+    listTopics: async () => [],
+    createTopics: async () => true,
+  };
   return {
     Kafka: vi.fn().mockImplementation(() => ({
       producer: vi.fn().mockReturnValue(mockProducer),
       consumer: vi.fn().mockReturnValue(mockConsumer),
+      admin: vi.fn().mockReturnValue(mockAdmin),
     })),
   };
 });
