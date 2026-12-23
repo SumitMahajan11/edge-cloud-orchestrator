@@ -1693,7 +1693,26 @@ export class TaskScheduler extends EventEmitter {
         const errors = rawErrors.map((err) => parseFloat(err));
         const shadowMAE = errors.reduce((acc, val) => acc + val, 0) / errors.length;
 
-        // Compare against active model's MAE
+        // Compare against active model's MAE and ensure shadow candidate is evaluated
+        const shadowMetadata = await this.modelRegistry.getModelMetadata(shadowVersion);
+        if (!shadowMetadata || shadowMetadata.mae === null) {
+          this.logger.warn(
+            { shadowVersion },
+            'Shadow model rejected: unevaluated model (mae is null) cannot be auto-promoted',
+          );
+          await this.redis.del('ml:shadow_model_version');
+          await this.redis.del('ml:shadow_eval_count');
+          await this.redis.del('ml:shadow_errors');
+          this.retrainStatus = 'FAILED';
+          this.retrainError = `Shadow model ${shadowVersion} cannot be promoted because MAE is null (not evaluated).`;
+          this.wsManager.broadcast('ml:retrain:status', {
+            status: 'FAILED',
+            error: this.retrainError,
+            timestamp: new Date().toISOString(),
+          });
+          return;
+        }
+
         const activeMetadata = await this.modelRegistry.getActiveModel();
         const activeMAE = activeMetadata?.mae ?? 999;
 
@@ -2612,11 +2631,17 @@ export class TaskScheduler extends EventEmitter {
           throw new Error(`Failed to load metadata for newly trained model: ${newVersion}`);
         }
 
+        // Never allow an unevaluated candidate (mae === null) to enter Shadow Mode or replace an active model
+        if (newMetadata.mae === null) {
+          throw new Error(
+            `Newly trained model rejected: candidate ${newVersion} is unevaluated (mae is null) and cannot be auto-promoted`,
+          );
+        }
+
         const activeMetadata = await this.modelRegistry.getActiveModel();
         if (
           activeMetadata &&
           activeMetadata.mae !== null &&
-          newMetadata.mae !== null &&
           newMetadata.mae > activeMetadata.mae &&
           newMetadata.mae > 0.35
         ) {

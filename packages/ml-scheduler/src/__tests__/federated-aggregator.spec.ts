@@ -49,6 +49,7 @@ describe("FederatedAggregator metadata", () => {
       expect(meta.mae).toBeNull();
       expect(meta.mae_status).toBe("not evaluated");
       expect(meta.mae).not.toBe(0.08);
+      expect(mockRegistry.promoteModel).not.toHaveBeenCalled();
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
