@@ -59,6 +59,15 @@ export default defineWorkspace([
   },
   {
     ...sharedConfig,
+    root: "./packages/circuit-breaker",
+    test: {
+      ...sharedConfig.test,
+      name: "circuit-breaker",
+      include: ["**/*.spec.ts", "**/*.test.ts"],
+    },
+  },
+  {
+    ...sharedConfig,
     root: "./packages/ml-scheduler",
     test: {
       ...sharedConfig.test,
@@ -72,6 +81,15 @@ export default defineWorkspace([
     test: {
       ...sharedConfig.test,
       name: "api",
+      include: ["**/*.spec.ts", "**/*.test.ts"],
+    },
+  },
+  {
+    ...sharedConfig,
+    root: "./apps/task-service",
+    test: {
+      ...sharedConfig.test,
+      name: "task-service",
       include: ["**/*.spec.ts", "**/*.test.ts"],
     },
   },
