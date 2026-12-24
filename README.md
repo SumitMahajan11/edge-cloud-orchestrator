@@ -126,6 +126,9 @@ The following items are out of scope or remain known limitations in the final ve
 - **Production ML**: Production ML uses a mock predictor and mock bandit.
 - **`STUCK_SCHEDULING` check**: Report-only; `tasks` has no column recording when a task entered `SCHEDULED`, so `STUCK_SCHEDULING` logs/reports matching rows without modifying data.
 - **Agent execution & heartbeat**: Rust agent mocks Docker execution; Node agent heartbeat works only outside production.
+- **Dispatch timeout (30s)**: Tasks running over 30s are marked `FAILED`; the container may keep running.
+- **`task-lifecycle-saga` dispatch**: Ignores the agent's result status.
+- **Custom task commands**: Running a custom command in a task is not verified.
 - **ESLint warnings**: 0 errors, ~2,135–2,206 warnings remain across the monorepo (gated by `--max-warnings=2207`).
 - **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
 
