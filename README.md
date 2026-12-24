@@ -124,8 +124,7 @@ The following items are out of scope or remain known limitations in the final ve
 - **Carbon CSV export (#41)**: `GET /v2/carbon/export` provides a tenant-scoped **CSV export** with formula-injection protection. It is **not** a CSRD compliance certification.
 - **#102 Docker image sizes** (remains open): API image size target not met (#102; original target 200 MB). Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
 - **Production ML**: Production ML uses a mock predictor and mock bandit.
-- **Consistency checker**: Consistency checker queries fail, but it still reports 0 violations.
-- **Monitoring page (`/monitoring`)**: Requests to `GET /v2/circuit-breakers` return HTTP `403` (2x) when signed in with the `VIEWER` role (RBAC restriction), producing console errors and failed network requests during read-only UI verification on 2026-12-24.
+- **`STUCK_SCHEDULING` check**: Report-only; `tasks` has no column recording when a task entered `SCHEDULED`, so `STUCK_SCHEDULING` logs/reports matching rows without modifying data.
 - **ESLint warnings**: 0 errors, ~2,135–2,206 warnings remain across the monorepo (gated by `--max-warnings=2207`).
 - **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
 
