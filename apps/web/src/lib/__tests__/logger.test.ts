@@ -13,8 +13,8 @@ describe("Logger", () => {
 
     const logs = logger.getLogs();
     expect(logs.length).toBe(2); // warn and error
-    expect(logs[0]!.level).toBe("warn");
-    expect(logs[1]!.level).toBe("error");
+    expect(logs[0].level).toBe("warn");
+    expect(logs[1].level).toBe("error");
   });
 
   it("should include context in log entries", () => {
@@ -23,7 +23,7 @@ describe("Logger", () => {
     logger.info("test message", { key: "value", count: 42 });
 
     const logs = logger.getLogs();
-    expect(logs[0]!.context).toEqual({ key: "value", count: 42 });
+    expect(logs[0].context).toEqual({ key: "value", count: 42 });
   });
 
   it("should include error in error entries", () => {
@@ -33,7 +33,7 @@ describe("Logger", () => {
     logger.error("error occurred", error, { context: "test" });
 
     const logs = logger.getLogs();
-    expect(logs[0]!.error).toBe(error);
+    expect(logs[0].error).toBe(error);
   });
 
   it("should filter logs by level", () => {
@@ -46,7 +46,7 @@ describe("Logger", () => {
 
     const errorLogs = logger.getLogs("error");
     expect(errorLogs.length).toBe(1);
-    expect(errorLogs[0]!.level).toBe("error");
+    expect(errorLogs[0].level).toBe("error");
   });
 
   it("should limit returned logs", () => {
@@ -126,6 +126,6 @@ describe("Logger", () => {
 
     const logs = logger.getLogs();
     expect(logs.length).toBe(5);
-    expect(logs[0]!.message).toBe("message 5");
+    expect(logs[0].message).toBe("message 5");
   });
 });

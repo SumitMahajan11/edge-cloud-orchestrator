@@ -370,7 +370,7 @@ describe("End-to-End Integration Tests", () => {
       it("should deploy and invoke a function", async () => {
         const listings = marketplace.browseMarketplace();
         if (listings.length > 0) {
-          const fnId = listings[0]!.function.id;
+          const fnId = listings[0].function.id;
           await marketplace.deployFunction(fnId, ["fn-node-1"]);
 
           const invocation = await marketplace.invokeFunction(fnId, {

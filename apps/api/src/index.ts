@@ -46,14 +46,14 @@ process.on('uncaughtException', (err: any) => {
   // For all other errors, we log and re-throw to allow normal crash behavior
   // which surfaces the stack trace and triggers a supervisor restart.
   logger.error(
-    { err: (err as any)?.message || err, stack: (err as any)?.stack },
+    { err: (err)?.message || err, stack: (err)?.stack },
     'Uncaught exception caught — logged cleanly to prevent process crash',
   );
 });
 
 process.on('unhandledRejection', (reason: any) => {
   logger.error(
-    { reason: (reason as any)?.message || reason, stack: (reason as any)?.stack },
+    { reason: (reason)?.message || reason, stack: (reason)?.stack },
     'Unhandled rejection caught — logged cleanly to prevent process crash',
   );
 });
@@ -198,7 +198,7 @@ app.addHook('preHandler', async (request, reply) => {
       error: {
         code: 'UNAUTHORIZED',
         message: 'Authentication required. This endpoint is protected by Default Deny policy.',
-        requestId: (request.headers['x-request-id'] as string) || (request.id as string),
+        requestId: (request.headers['x-request-id'] as string) || (request.id),
         timestamp: new Date().toISOString(),
       },
     });
@@ -581,7 +581,7 @@ async function registerRoutes() {
            } else if (store.lru && typeof store.lru.clear === 'function') {
              store.lru.clear();
            }
-        } else if (redis && !(redis as any).isMock) {
+        } else if (redis && !(redis).isMock) {
            const keys = await redis.keys('rate-limit:*');
            if (keys.length > 0) {
              await redis.del(...keys);
@@ -722,7 +722,7 @@ async function registerRoutes() {
       const liveness = HealthCheck.getLiveness();
       if (
         redis &&
-        !(redis as any).isMock &&
+        !(redis).isMock &&
         Date.now() - lastRedisHealthy > 30000
       ) {
         return { ...liveness, status: 'degraded', reason: 'Redis unreachable' };

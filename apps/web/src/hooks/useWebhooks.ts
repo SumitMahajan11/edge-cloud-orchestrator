@@ -54,7 +54,7 @@ export function useCreateWebhook() {
   return useMutation({
     mutationFn: async (webhookData: any) => {
       const { data, error } = await postV2Webhooks({
-        body: webhookData as any,
+        body: webhookData,
       });
       if (error) {throw error;}
       return data;

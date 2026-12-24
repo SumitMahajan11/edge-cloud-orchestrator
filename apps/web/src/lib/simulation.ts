@@ -70,7 +70,7 @@ export function createInitialNodes(count: number): EdgeNode[] {
   const nodes: EdgeNode[] = [];
 
   for (let i = 0; i < count; i++) {
-    const location = LOCATIONS[i % LOCATIONS.length]!;
+    const location = LOCATIONS[i % LOCATIONS.length];
     const node: EdgeNode = {
       id: generateId(),
       name: `edge-${location.region}-${String(i + 1).padStart(2, "0")}`,

@@ -49,7 +49,7 @@ describe("ML Retraining and Rollout Pipeline", () => {
     fs.writeFileSync(modelPath, "mock base model");
 
     // Fix: Ensure incrementalUpdater uses the same mocked registry
-    (scheduler.incrementalUpdater as any).registry = registry;
+    (scheduler.incrementalUpdater).registry = registry;
 
     await registry.promoteModel(baseVersion);
     await scheduler.mlScheduler.checkHotSwap();

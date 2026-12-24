@@ -375,9 +375,9 @@ export class TaskScheduler extends EventEmitter {
     // Call cold start handler if registered
     if (
       this.coldStartHandler &&
-      typeof (this.coldStartHandler as any).syncAllNodes === 'function'
+      typeof (this.coldStartHandler).syncAllNodes === 'function'
     ) {
-      await (this.coldStartHandler as any).syncAllNodes(this.prisma);
+      await (this.coldStartHandler).syncAllNodes(this.prisma);
     }
 
     this.logger.info(
@@ -1160,7 +1160,7 @@ export class TaskScheduler extends EventEmitter {
         }
 
         // Increment tasksRunning in-memory for this node
-        const nodeToUpdate = inMemoryNodes.find((n) => n.id === matchedNode!.id);
+        const nodeToUpdate = inMemoryNodes.find((n) => n.id === matchedNode.id);
         if (nodeToUpdate) {
           nodeToUpdate.tasksRunning++;
         }
@@ -2548,7 +2548,7 @@ export class TaskScheduler extends EventEmitter {
             // ignore
           }
         }
-        const predictions = (explanation as any)?.predictions;
+        const predictions = (explanation)?.predictions;
         const predictedLatency =
           typeof predictions?.latency === 'number' ? predictions.latency : 100;
         const predictedCpuUsage =

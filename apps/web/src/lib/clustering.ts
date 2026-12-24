@@ -121,7 +121,7 @@ class ClusterManager {
     const node = nodes[this.currentIndex % nodes.length];
     this.currentIndex++;
     if (!node) {
-      return nodes[0]!; // Should not happen since nodes.length > 0
+      return nodes[0]; // Should not happen since nodes.length > 0
     }
     return node;
   }
@@ -145,7 +145,7 @@ class ClusterManager {
       }
     }
 
-    return nodes[0]!;
+    return nodes[0];
   }
 
   assignTask(nodeId: string): void {
