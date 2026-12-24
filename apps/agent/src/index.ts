@@ -177,6 +177,68 @@ app.post("/admin/rotate-cert", async (req, res) => {
   }
 });
 
+export async function sendHeartbeat(
+  orchestratorUrl: string,
+  nodeDbId: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  const url = `${orchestratorUrl.replace(/\/+$/, "")}/v2/agents/heartbeat`;
+  const payload = {
+    timestamp: Math.floor(Date.now() / 1000),
+    status: "online",
+  };
+
+  try {
+    const res = await fetchFn(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-node-id": nodeDbId,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      logger.error(
+        { status: res.status, url, nodeDbId, body },
+        "Heartbeat request failed",
+      );
+      return false;
+    }
+
+    logger.debug({ url, nodeDbId, timestamp: payload.timestamp }, "Heartbeat sent");
+    return true;
+  } catch (err) {
+    logger.error({ err, url, nodeDbId }, "Heartbeat request error");
+    return false;
+  }
+}
+
+export function startHeartbeatLoop(
+  orchestratorUrl: string,
+  nodeDbId: string | undefined = process.env.NODE_DB_ID,
+  intervalMs: number = 10000,
+  fetchFn: typeof fetch = fetch,
+): NodeJS.Timeout | null {
+  if (!nodeDbId || nodeDbId.trim() === "") {
+    logger.info("NODE_DB_ID is not set; heartbeat loop disabled");
+    return null;
+  }
+
+  const id = nodeDbId.trim();
+  logger.info(
+    { orchestratorUrl, nodeDbId: id, intervalMs },
+    "Starting agent heartbeat loop",
+  );
+
+  void sendHeartbeat(orchestratorUrl, id, fetchFn);
+  const timer = setInterval(() => {
+    void sendHeartbeat(orchestratorUrl, id, fetchFn);
+  }, intervalMs);
+  return timer;
+}
+
 export async function startAgent() {
   await initConfig();
 
@@ -204,7 +266,15 @@ export async function startAgent() {
     });
   });
 
-  return { server, sandbox, config };
+  const heartbeatInterval = startHeartbeatLoop(
+    config.ORCHESTRATOR_URL,
+    process.env.NODE_DB_ID,
+  );
+  if (heartbeatInterval) {
+    server.on("close", () => clearInterval(heartbeatInterval));
+  }
+
+  return { server, sandbox, config, heartbeatInterval };
 }
 
 if (env.NODE_ENV !== "test" && !env.VITEST) {

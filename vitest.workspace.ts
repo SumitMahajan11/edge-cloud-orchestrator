@@ -95,6 +95,15 @@ export default defineWorkspace([
   },
   {
     ...sharedConfig,
+    root: "./apps/agent",
+    test: {
+      ...sharedConfig.test,
+      name: "agent",
+      include: ["**/*.spec.ts", "**/*.test.ts"],
+    },
+  },
+  {
+    ...sharedConfig,
     root: "./tests/e2e",
     test: {
       ...sharedConfig.test,
