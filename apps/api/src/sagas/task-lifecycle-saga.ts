@@ -272,8 +272,8 @@ export function createTaskLifecycleSaga(
       await prisma.taskExecution.create({
         data: {
           taskId: context.taskId,
-          nodeId: context.nodeId!,
-          nodeUrl: context.nodeUrl!,
+          nodeId: context.nodeId,
+          nodeUrl: context.nodeUrl,
           status: 'PENDING',
           scheduledAt: new Date(),
           tenantId: context.tenantId!,
@@ -479,6 +479,17 @@ export function createTaskLifecycleSaga(
             );
           },
         );
+
+        const agentStatus = response.data?.status;
+        if (agentStatus === 'failed' || agentStatus === 'timeout') {
+          const errorText =
+            response.data?.error ||
+            response.data?.stderr ||
+            (agentStatus === 'timeout'
+              ? 'Task timed out on agent'
+              : 'Task failed on agent');
+          throw new Error(errorText);
+        }
 
         const duration = Date.now() - startTime;
         return {
