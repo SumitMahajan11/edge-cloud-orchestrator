@@ -16,6 +16,8 @@ export class DockerSandbox {
         dockerOptions.cert = config.DOCKER_TLS_CERT;
         dockerOptions.key = config.DOCKER_TLS_KEY;
       }
+    } else if (process.platform === "win32") {
+      dockerOptions.socketPath = "//./pipe/docker_engine";
     } else {
       dockerOptions.socketPath = "/var/run/docker.sock";
     }
@@ -103,8 +105,8 @@ export class DockerSandbox {
             await container!.kill({ signal: "SIGKILL" });
           } catch (err) {
             logger.error(
-              `Failed to kill container for task ${payload.taskId}:`,
-              err,
+              { err },
+              `Failed to kill container for task ${payload.taskId}`,
             );
           }
 
@@ -155,7 +157,7 @@ export class DockerSandbox {
       const isTimeout =
         err.message.includes("exceeded max duration") || err.statusCode === 137;
 
-      logger.error(`Task ${payload.taskId} failed:`, err);
+      logger.error({ err }, `Task ${payload.taskId} failed`);
       return {
         taskId: payload.taskId,
         status: isTimeout ? "timeout" : "failed",

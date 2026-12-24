@@ -2032,6 +2032,14 @@ export class TaskScheduler extends EventEmitter {
     }
 
     let isPullAgent = false;
+    let dispatchResponseData: {
+      status?: string;
+      exitCode?: number;
+      stdout?: string;
+      stderr?: string;
+      error?: string;
+      executionTime?: number;
+    } | null = null;
     // Send to edge agent with circuit breaker protection
     try {
       const controller = new AbortController();
@@ -2088,7 +2096,7 @@ export class TaskScheduler extends EventEmitter {
                   .update(JSON.stringify(payload))
                   .digest('hex');
 
-                await axios.post(
+                const response = await axios.post(
                   `${node.url}/run-task`,
                   payload,
                   {
@@ -2102,6 +2110,7 @@ export class TaskScheduler extends EventEmitter {
                     },
                   },
                 );
+                dispatchResponseData = response?.data ?? null;
                 span.setStatus({ code: SpanStatusCode.OK });
               } catch (err: any) {
                 const isConnectionRefused = err.code === 'ECONNREFUSED' || 
@@ -2188,6 +2197,88 @@ export class TaskScheduler extends EventEmitter {
           carbonIntensity,
           costUsd,
         }, task.tenantId);
+        return;
+      }
+
+      const agentResponse = dispatchResponseData as {
+        status?: string;
+        exitCode?: number;
+        stdout?: string;
+        stderr?: string;
+        error?: string;
+        executionTime?: number;
+      } | null;
+      const agentStatus = agentResponse?.status;
+      if (agentStatus === 'completed') {
+        const completedAt = new Date();
+        await this.prisma.$transaction([
+          this.prisma.edgeNode.update({
+            where: { id: node.id },
+            data: { tasksRunning: { decrement: 1 } },
+          }),
+          this.prisma.task.update({
+            where: { id: task.id },
+            data: { status: 'COMPLETED' },
+          }),
+          this.prisma.taskExecution.update({
+            where: { id: execution.id },
+            data: {
+              status: 'COMPLETED',
+              completedAt,
+              ...(agentResponse?.exitCode !== undefined
+                ? { exitCode: agentResponse.exitCode }
+                : {}),
+              ...(agentResponse?.executionTime !== undefined
+                ? { durationMs: agentResponse.executionTime }
+                : {}),
+              output: {
+                stdout: agentResponse?.stdout ?? '',
+                stderr: agentResponse?.stderr ?? '',
+              },
+            },
+          }),
+        ]);
+        if (this.schedulerRateLimiter) {
+          await this.schedulerRateLimiter.recordTaskCompleted(node.id);
+        }
+        return;
+      }
+
+      if (agentStatus === 'failed' || agentStatus === 'timeout') {
+        const completedAt = new Date();
+        const errorText =
+          agentResponse?.error ||
+          agentResponse?.stderr ||
+          (agentStatus === 'timeout'
+            ? 'Task timed out on agent'
+            : 'Task failed on agent');
+        await this.prisma.$transaction([
+          this.prisma.edgeNode.update({
+            where: { id: node.id },
+            data: { tasksRunning: { decrement: 1 } },
+          }),
+          this.prisma.task.update({
+            where: { id: task.id },
+            data: { status: 'FAILED', reason: errorText },
+          }),
+          this.prisma.taskExecution.update({
+            where: { id: execution.id },
+            data: {
+              status: 'FAILED',
+              completedAt,
+              error: errorText,
+              ...(agentResponse?.exitCode !== undefined
+                ? { exitCode: agentResponse.exitCode }
+                : {}),
+              ...(agentResponse?.executionTime !== undefined
+                ? { durationMs: agentResponse.executionTime }
+                : {}),
+            },
+          }),
+        ]);
+        if (this.schedulerRateLimiter) {
+          await this.schedulerRateLimiter.recordTaskCompleted(node.id);
+        }
         return;
       }
 
