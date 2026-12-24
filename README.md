@@ -125,11 +125,11 @@ The following items are out of scope or remain known limitations in the final ve
 - **#102 Docker image sizes** (remains open): API image size target not met (#102; original target 200 MB). Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
 - **Production ML**: Production ML uses a mock predictor and mock bandit.
 - **`STUCK_SCHEDULING` check**: Report-only; `tasks` has no column recording when a task entered `SCHEDULED`, so `STUCK_SCHEDULING` logs/reports matching rows without modifying data.
-- **Agent execution & heartbeat**: Rust agent mocks Docker execution; Node agent heartbeat works only outside production.
+- **Agent execution & heartbeat**: Rust agent does not implement Docker execution (returns `status: "failed"`); Node agent heartbeat works only outside production.
 - **Dispatch timeout (30s)**: Tasks running over 30s are marked `FAILED`; the container may keep running.
-- **`task-lifecycle-saga` dispatch**: Ignores the agent's result status.
+- **`task-lifecycle-saga` dispatch**: Throws when the agent returns `"failed"` or `"timeout"`, though `SendAssignmentToAgent` still uses a 10s HTTP timeout.
 - **Custom task commands**: Running a custom command in a task is not verified.
-- **ESLint warnings**: 0 errors, ~2,135–2,206 warnings remain across the monorepo (gated by `--max-warnings=2207`).
+- **ESLint warnings**: 0 errors, 1864 warnings remain across the monorepo (gated by `--max-warnings=1864`).
 - **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
 
 ## License
