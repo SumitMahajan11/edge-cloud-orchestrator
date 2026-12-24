@@ -7,6 +7,7 @@ import {
   GracefulShutdown,
   HealthCheck,
   RedisFactory,
+  getSafeRedisUrlLogMeta,
 } from "@edgecloud/shared-kernel";
 initTelemetry("task-service");
 
@@ -330,7 +331,10 @@ async function start() {
     try {
       await eventBus.connect();
       await eventBus.createTopics(DEFAULT_TOPIC_CONFIG);
-      logger.info(`Event bus connected to Redis Streams at ${redisUrl}`);
+      logger.info(
+        getSafeRedisUrlLogMeta(redisUrl),
+        "Event bus connected to Redis Streams",
+      );
     } catch (redisErr) {
       logger.warn(
         `Event bus connection failed, continuing without Redis Streams: ${(redisErr as Error).message}`,

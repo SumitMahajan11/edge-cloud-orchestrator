@@ -1,6 +1,7 @@
 import Redis, { type RedisOptions } from "ioredis";
 import type { SecretManager } from "../secrets/SecretManager.js";
 import { createLogger } from "../logger/index.js";
+import { getSafeRedisUrlLogMeta } from "./url-sanitize.js";
 
 const logger = createLogger("redis-factory");
 
@@ -84,7 +85,7 @@ export class RedisFactory {
       }
 
       logger.info(
-        { url: cleanUrl.replace(/:[^:@]+@/, ":***@") },
+        getSafeRedisUrlLogMeta(cleanUrl),
         "Initializing Redis with standard URL",
       );
       const client = new Redis(cleanUrl, config);
