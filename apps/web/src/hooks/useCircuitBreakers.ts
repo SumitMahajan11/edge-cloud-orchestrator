@@ -14,19 +14,21 @@ export interface CircuitBreakerState {
   nextRetryAt?: string;
 }
 
-export function useCircuitBreakers() {
+export function useCircuitBreakers(options?: { enabled?: boolean }) {
   const queryClient = useQueryClient();
   const eventStream = useWsStore((s) => s.eventStream);
+  const enabled = options?.enabled ?? true;
 
   const query = useQuery({
     queryKey: ["circuit-breakers"],
     queryFn: () => api.get<CircuitBreakerState[]>("/v2/circuit-breakers"),
     refetchInterval: 10000, // 10s polling as requested
+    enabled,
   });
 
   // Subscribe to WebSocket events for immediate updates
   useEffect(() => {
-    if (eventStream.length === 0) {return;}
+    if (!enabled || eventStream.length === 0) {return;}
 
     const lastEvent = eventStream[eventStream.length - 1];
     if (
@@ -70,7 +72,7 @@ export function useCircuitBreakers() {
         });
       }
     }
-  }, [eventStream, queryClient]);
+  }, [enabled, eventStream, queryClient]);
 
   const resetMutation = useMutation({
     mutationFn: (name: string) =>
