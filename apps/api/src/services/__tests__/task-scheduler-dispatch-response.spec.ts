@@ -119,7 +119,7 @@ interface MockPrisma {
   schedulingDecision: {
     upsert: ReturnType<typeof vi.fn>;
   };
-  $transaction: ReturnType<typeof vi.fn>;
+  $transaction: ReturnType<typeof vi.fn<[unknown], Promise<unknown>>>;
 }
 
 describe('TaskScheduler /run-task response handling', () => {
@@ -177,14 +177,12 @@ describe('TaskScheduler /run-task response handling', () => {
       schedulingDecision: {
         upsert: vi.fn().mockResolvedValue({}),
       },
-      $transaction: vi.fn(
-        async (arg: ((tx: MockPrisma) => Promise<unknown>) | Promise<unknown>[]) => {
-          if (typeof arg === 'function') {
-            return arg(mockPrisma);
-          }
-          return Promise.all(arg);
-        },
-      ),
+      $transaction: vi.fn(async (arg: unknown) => {
+        if (typeof arg === 'function') {
+          return (arg as (tx: MockPrisma) => Promise<unknown>)(mockPrisma);
+        }
+        return Promise.all(arg as Promise<unknown>[]);
+      }),
     };
 
     mockRedis = {
