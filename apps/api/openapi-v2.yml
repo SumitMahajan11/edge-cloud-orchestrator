@@ -1070,6 +1070,42 @@ paths:
                       type: string
                     source:
                       type: string
+  /v2/carbon/export:
+    get:
+      summary: Export tenant carbon metrics as CSV
+      tags:
+        - carbon
+      parameters:
+        - schema:
+            type: string
+            format: date-time
+          in: query
+          name: from
+          required: false
+        - schema:
+            type: string
+            format: date-time
+          in: query
+          name: to
+          required: false
+        - schema:
+            type: string
+            format: uuid
+          in: query
+          name: tenantId
+          required: false
+        - schema:
+            type: string
+            enum:
+              - json
+              - csv
+            default: json
+          in: query
+          name: format
+          required: false
+      responses:
+        "200":
+          description: Default Response
   /v2/carbon/intensity:
     get:
       summary: Get regional carbon intensity

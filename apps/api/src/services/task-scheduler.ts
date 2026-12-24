@@ -1693,9 +1693,28 @@ export class TaskScheduler extends EventEmitter {
         const errors = rawErrors.map((err) => parseFloat(err));
         const shadowMAE = errors.reduce((acc, val) => acc + val, 0) / errors.length;
 
-        // Compare against active model's MAE
+        // Compare against active model's MAE and ensure shadow candidate is evaluated
+        const shadowMetadata = await this.modelRegistry.getModelMetadata(shadowVersion);
+        if (!shadowMetadata || shadowMetadata.mae === null) {
+          this.logger.warn(
+            { shadowVersion },
+            'Shadow model rejected: unevaluated model (mae is null) cannot be auto-promoted',
+          );
+          await this.redis.del('ml:shadow_model_version');
+          await this.redis.del('ml:shadow_eval_count');
+          await this.redis.del('ml:shadow_errors');
+          this.retrainStatus = 'FAILED';
+          this.retrainError = `Shadow model ${shadowVersion} cannot be promoted because MAE is null (not evaluated).`;
+          this.wsManager.broadcast('ml:retrain:status', {
+            status: 'FAILED',
+            error: this.retrainError,
+            timestamp: new Date().toISOString(),
+          });
+          return;
+        }
+
         const activeMetadata = await this.modelRegistry.getActiveModel();
-        const activeMAE = activeMetadata ? activeMetadata.mae : 999;
+        const activeMAE = activeMetadata?.mae ?? 999;
 
         // Promote or reject
         if (shadowMAE <= activeMAE || shadowMAE <= 0.35) {
@@ -2508,7 +2527,7 @@ export class TaskScheduler extends EventEmitter {
     return {
       version: active.version,
       trainedAt: active.created_at,
-      accuracy: 1 - active.mae,
+      accuracy: active.mae !== null ? 1 - active.mae : null,
       fallbackRate: 0.05, // last 1 hour placeholder
       lastUpdatedAt: active.created_at,
       modelType: active.algorithm || 'XGBoost',
@@ -2612,8 +2631,20 @@ export class TaskScheduler extends EventEmitter {
           throw new Error(`Failed to load metadata for newly trained model: ${newVersion}`);
         }
 
+        // Never allow an unevaluated candidate (mae === null) to enter Shadow Mode or replace an active model
+        if (newMetadata.mae === null) {
+          throw new Error(
+            `Newly trained model rejected: candidate ${newVersion} is unevaluated (mae is null) and cannot be auto-promoted`,
+          );
+        }
+
         const activeMetadata = await this.modelRegistry.getActiveModel();
-        if (activeMetadata && newMetadata.mae > activeMetadata.mae && newMetadata.mae > 0.35) {
+        if (
+          activeMetadata &&
+          activeMetadata.mae !== null &&
+          newMetadata.mae > activeMetadata.mae &&
+          newMetadata.mae > 0.35
+        ) {
           // Reject immediately if new model has worse accuracy than active AND is above the 0.35 safety threshold
           throw new Error(`Newly trained model rejected: MAE (${newMetadata.mae}) is worse than active model (${activeMetadata.mae})`);
         }

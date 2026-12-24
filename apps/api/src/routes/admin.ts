@@ -476,11 +476,23 @@ export default async function adminRoutes(fastify: FastifyInstance) {
             const latestPath = path.join(modelDir, 'latest.json');
             const latest = JSON.parse(fs.readFileSync(latestPath, 'utf-8'));
 
-            // 4. Promote new model
+            // 4. Promote new model only if evaluated (finite numeric MAE)
+            if (typeof latest.mae !== 'number' || !Number.isFinite(latest.mae)) {
+              resolve({
+                status: 'candidate',
+                promoted: false,
+                version: latest.version,
+                mae: null,
+                message: 'Model saved as candidate only; unevaluated model (mae is null) cannot be auto-promoted',
+              });
+              return;
+            }
+
             await (scheduler as any).modelRegistry.promoteModel(latest.version);
 
             resolve({
               status: 'success',
+              promoted: true,
               version: latest.version,
               mae: latest.mae,
             });

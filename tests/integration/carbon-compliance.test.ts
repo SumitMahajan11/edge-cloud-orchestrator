@@ -26,7 +26,7 @@ describe("Carbon Compliance Reporting", () => {
     { issuer: ISSUER, audience: AUDIENCE },
   );
 
-  jwt.sign(
+  const tokenB = jwt.sign(
     {
       id: "user-b",
       email: "b@tenant-b.com",
@@ -242,5 +242,73 @@ describe("Carbon Compliance Reporting", () => {
     expect(lines[2]).toContain("task-a2");
     expect(lines[2]).toContain("ML_TRAINING");
     expect(lines[2]).toContain("FALSE"); // wasDeferred
+  });
+
+  it("should export tenant-isolated carbon CSV totals", async () => {
+    const resA = await ctx.app.inject({
+      method: "GET",
+      url: "/v2/carbon/export",
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+
+    expect(resA.statusCode).toBe(200);
+    expect(resA.headers["content-type"]).toBe("text/csv");
+    expect(resA.headers["content-disposition"]).toContain(
+      'attachment; filename="carbon-export-',
+    );
+
+    const linesA = resA.payload.trim().split("\n");
+    expect(linesA).toHaveLength(2);
+    expect(linesA[0]).toBe(
+      "TenantID,PeriodStart,PeriodEnd,TotalEnergyKWh,CarbonIntensityGCO2KWh,TotalCarbonScope2EmissionsKg",
+    );
+    expect(linesA[1]).toContain('"tenant-a"');
+    expect(linesA[1]).toContain('"0.140000"');
+    expect(linesA[1]).toContain('"278.571429"');
+    expect(linesA[1]).toContain('"0.049400"');
+    expect(linesA[1]).not.toContain("tenant-b");
+
+    // Verify Tenant B only sees its own record (100W * 1h = 0.1kWh, 200 gCO2/kWh, 0.02kg)
+    const resB = await ctx.app.inject({
+      method: "GET",
+      url: "/v2/carbon/export",
+      headers: { Authorization: `Bearer ${tokenB}` },
+    });
+
+    expect(resB.statusCode).toBe(200);
+    const linesB = resB.payload.trim().split("\n");
+    expect(linesB).toHaveLength(2);
+    expect(linesB[1]).toContain('"tenant-b"');
+    expect(linesB[1]).toContain('"0.100000"');
+    expect(linesB[1]).toContain('"200.000000"');
+    expect(linesB[1]).toContain('"0.020000"');
+    expect(linesB[1]).not.toContain("tenant-a");
+    expect(linesB[1]).not.toContain("0.049400");
+  });
+
+  it("should neutralize CSV formula injection in exported cells", async () => {
+    const evilTenantId = '=CMD|" /C calc"!A0';
+    const tokenEvil = jwt.sign(
+      {
+        id: "user-a",
+        email: "a@tenant-a.com",
+        role: "OPERATOR",
+        tenantId: evilTenantId,
+        permissions: ["system:carbon_read"],
+        jti: "jti-evil",
+      },
+      JWT_SECRET,
+      { issuer: ISSUER, audience: AUDIENCE },
+    );
+
+    const res = await ctx.app.inject({
+      method: "GET",
+      url: "/v2/carbon/export",
+      headers: { Authorization: `Bearer ${tokenEvil}` },
+    });
+
+    expect(res.statusCode).toBe(200);
+    const lines = res.payload.trim().split("\n");
+    expect(lines[1].startsWith(`"'=CMD|"" /C calc""!A0",`)).toBe(true);
   });
 });

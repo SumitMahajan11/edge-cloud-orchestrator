@@ -8,6 +8,20 @@ import {
 } from '../schemas/index.js';
 
 /**
+ * Format a CSV cell with formula-injection protection.
+ * Legitimate numeric values (including negative numbers) are left unprefixed.
+ */
+export function formatCsvCell(value: string | number): string {
+  const raw = String(value);
+  const isNumeric =
+    typeof value === 'number'
+      ? Number.isFinite(value)
+      : /^-?\d+(?:\.\d+)?$/.test(raw);
+  const safe = !isNumeric && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/**
  * Carbon & Eco-Scheduling Routes (v2)
  */
 export default async function carbonRoutes(fastify: FastifyInstance) {
@@ -237,6 +251,100 @@ export default async function carbonRoutes(fastify: FastifyInstance) {
         return { success: false, carbonWeight: 0 };
       }
       return taskScheduler.updateCarbonPolicy(carbonWeight);
+    },
+  );
+
+  // GET /api/v2/carbon/export
+  fastify.get(
+    '/export',
+    {
+      preHandler: [
+        fastify.authenticate,
+        fastify.requirePermission(Permissions.CARBON_READ),
+      ],
+      schema: {
+        tags: ['carbon'],
+        summary: 'Export tenant carbon metrics as CSV',
+        querystring: zodToFastifySchema(carbonReportQuerySchema),
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) {
+        return reply.status(400).send({
+          error: 'A tenant context is required for carbon CSV exports',
+        });
+      }
+
+      const { from, to } =
+        (request.query as { from?: string; to?: string }) || {};
+      const startDate = from
+        ? new Date(from)
+        : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const endDate = to ? new Date(to) : new Date();
+
+      const records = (await request.tPrisma.carbonRecord.findMany({
+        where: {
+          tenantId,
+          recordedAt: { gte: startDate, lte: endDate },
+        },
+        orderBy: { recordedAt: 'asc' },
+      })) as Array<{
+        estimatedWatts: number;
+        durationMs: number;
+        carbonIntensity: number;
+        estimatedGco2eq: number;
+      }>;
+
+      const totalEnergyKwh = records.reduce(
+        (total, record) =>
+          total + (record.estimatedWatts * record.durationMs) / 3_600_000_000,
+        0,
+      );
+      const weightedIntensity = records.reduce(
+        (total, record) =>
+          total +
+          record.carbonIntensity *
+            ((record.estimatedWatts * record.durationMs) / 3_600_000_000),
+        0,
+      );
+      const carbonIntensityGCO2KWh = totalEnergyKwh
+        ? weightedIntensity / totalEnergyKwh
+        : 0;
+      const totalCarbonScope2EmissionsKg = records.reduce(
+        (total, record) => total + record.estimatedGco2eq / 1000,
+        0,
+      );
+
+      const headers = [
+        'TenantID',
+        'PeriodStart',
+        'PeriodEnd',
+        'TotalEnergyKWh',
+        'CarbonIntensityGCO2KWh',
+        'TotalCarbonScope2EmissionsKg',
+      ].join(',');
+      const row = [
+        tenantId,
+        startDate.toISOString(),
+        endDate.toISOString(),
+        totalEnergyKwh.toFixed(6),
+        carbonIntensityGCO2KWh.toFixed(6),
+        totalCarbonScope2EmissionsKg.toFixed(6),
+      ]
+        .map(formatCsvCell)
+        .join(',');
+      const csv = [headers, row].join('\n');
+
+      return reply
+        .header('Content-Type', 'text/csv')
+        .header(
+          'Content-Disposition',
+          `attachment; filename="carbon-export-${
+            startDate.toISOString().split('T')[0]
+          }-to-${endDate.toISOString().split('T')[0]}.csv"`,
+        )
+        .send(csv);
     },
   );
 

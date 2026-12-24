@@ -211,11 +211,12 @@ export class FederatedAggregator {
       }
     }
 
-    // Save metadata
+    // Save metadata (no held-out evaluation dataset is run during aggregation)
     const metadata = {
       version,
       algorithm: tf ? "TF" : "VanillaJS",
-      mae: 0.08, // Simulated improved error metric
+      mae: null as number | null,
+      mae_status: "not evaluated",
       features: [
         "cpu_usage_pct",
         "ram_usage_pct",
@@ -237,8 +238,15 @@ export class FederatedAggregator {
     const newMetaPath = path.join(this.modelRegistry.MODEL_DIR, `model_${version}.json`);
     fs.writeFileSync(newMetaPath, JSON.stringify(metadata, null, 2));
 
-    // Promote new global model version
-    await this.modelRegistry.promoteModel(version);
+    // Never auto-promote an unevaluated model (mae === null); keep as candidate only.
+    if (metadata.mae === null) {
+      logger.info(
+        { roundId, version },
+        "Federated model saved as candidate only (mae is null / not evaluated); skipping promotion",
+      );
+    } else {
+      await this.modelRegistry.promoteModel(version);
+    }
 
     // Update round status to COMPLETED
     await this.prisma.federatedRound.update({
