@@ -122,15 +122,15 @@ The following items are out of scope or remain known limitations in the final ve
   - **#36** Federated learning across heterogeneous Rust edge agents — feasibility study only ([`docs/research/federated-learning-edge-agents.md`](docs/research/federated-learning-edge-agents.md)); `scripts/fl-simulator.ts` is simulation-only and `tract-onnx` agents do not support local training
   - **#37** Multi-region HA with Postgres streaming replication
 - **Carbon CSV export (#41)**: `GET /v2/carbon/export` provides a tenant-scoped **CSV export** with formula-injection protection. It is **not** a CSRD compliance certification.
-- **#102 Docker image sizes** (remains open): API image size target not met (#102; original target 200 MB). Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
+- **#102 Docker image sizes** (remains open): API image size target not met (#102; original target 200 MB). Latest CI-measured runner sizes (CD run `51582294466`, 2026-12-24): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
 - **Production ML**: Production ML uses a mock predictor and mock bandit.
 - **`STUCK_SCHEDULING` check**: Report-only; `tasks` has no column recording when a task entered `SCHEDULED`, so `STUCK_SCHEDULING` logs/reports matching rows without modifying data.
 - **Agent execution & heartbeat**: Rust agent does not implement Docker execution (returns `status: "failed"`); Node agent heartbeat works only outside production.
-- **Dispatch timeout (30s)**: Tasks running over 30s are marked `FAILED`; the container may keep running.
+- **Dispatch timeout**: The scheduler path times out at 30s (tasks running over 30s are marked `FAILED`; the container may keep running), and the `task-lifecycle-saga` path times out at 10s.
 - **`task-lifecycle-saga` dispatch**: Throws when the agent returns `"failed"` or `"timeout"`, though `SendAssignmentToAgent` still uses a 10s HTTP timeout.
 - **Custom task commands**: Running a custom command in a task is not verified.
 - **ESLint warnings**: 0 errors, 1864 warnings remain across the monorepo (gated by `--max-warnings=1864`).
-- **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
+- **Semgrep SAST**: 163 blocking findings remain (`ed6d9d5`), mostly unreviewed.
 
 ## License
 
