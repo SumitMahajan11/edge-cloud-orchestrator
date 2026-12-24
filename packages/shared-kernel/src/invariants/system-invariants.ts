@@ -82,11 +82,11 @@ export const SYSTEM_INVARIANTS = {
   },
   WEBHOOK_TASK_REFERENCE: {
     name: "WEBHOOK_TASK_REFERENCE",
-    description: "Every completed WebhookDelivery must reference a valid task.",
+    description: "Every delivered WebhookDelivery must reference a valid task.",
     query: `
       SELECT id, payload
       FROM webhook_deliveries
-      WHERE status = 'COMPLETED'
+      WHERE status = 'DELIVERED'
       AND (payload->>'taskId') IS NOT NULL
       AND NOT EXISTS (
         SELECT 1 FROM tasks WHERE id = (payload->>'taskId')
@@ -102,7 +102,7 @@ export const SAFE_FIXES = {
     query: `
       SELECT id FROM tasks
       WHERE status = 'SCHEDULED'
-      AND "updatedAt" < NOW() - INTERVAL '10 minutes'
+      AND "submittedAt" < NOW() - INTERVAL '10 minutes'
     `,
     fix: async (prisma: any, ids: string[]) => {
       return prisma.task.updateMany({

@@ -96,6 +96,7 @@ export class ConsistencyCheckerJob {
       summary: {
         totalViolations: 0,
         fixedCount: 0,
+        failedChecks: 0,
         durationMs: 0,
       },
     };
@@ -143,10 +144,19 @@ export class ConsistencyCheckerJob {
           }
           results.summary.totalViolations += violationCount;
         } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : String(err);
           this.logger.error(
             { err, invariant: invariant.name },
             'Failed to run invariant check',
           );
+          results.invariants.push({
+            name: invariant.name,
+            status: 'check failed',
+            violated: null,
+            violationCount: null,
+            error: errorMessage,
+          });
+          results.summary.failedChecks += 1;
         }
       }
 
@@ -187,10 +197,17 @@ export class ConsistencyCheckerJob {
             }
           }
         } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : String(err);
           this.logger.error(
             { err, fix: fix.name },
             'Failed to run auto-fix check',
           );
+          results.autoFixes.push({
+            name: fix.name,
+            status: 'check failed',
+            error: errorMessage,
+          });
+          results.summary.failedChecks += 1;
         }
       }
 

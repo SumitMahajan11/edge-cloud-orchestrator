@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { pino } from 'pino';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { SYSTEM_INVARIANTS, SAFE_FIXES } from '@edgecloud/shared-kernel';
 import { ConsistencyCheckerJob } from '../consistency-checker';
 import * as metrics from '../../services/metrics-service';
 
@@ -149,5 +151,88 @@ describe('ConsistencyCheckerJob', () => {
     await vi.advanceTimersByTimeAsync(120000);
 
     expect(runSpy).toHaveBeenCalled();
+  });
+
+  it('should report failed invariant and auto-fix queries as "check failed" instead of 0 violations', async () => {
+    prisma.$queryRawUnsafe.mockImplementation((query: string) => {
+      if (query.includes('webhook_deliveries')) {
+        return Promise.reject(
+          new Error('invalid input value for enum "WebhookDeliveryStatus"'),
+        );
+      }
+      if (
+        query.includes("status = 'SCHEDULED'") &&
+        query.includes("INTERVAL '10 minutes'")
+      ) {
+        return Promise.reject(new Error('column "updatedAt" does not exist'));
+      }
+      return Promise.resolve([]);
+    });
+
+    await job.run();
+
+    const putCalls = vi.mocked(PutObjectCommand).mock.calls;
+    expect(putCalls.length).toBeGreaterThan(0);
+    const lastPutInput = putCalls[putCalls.length - 1]?.[0];
+    if (typeof lastPutInput?.Body !== 'string') {
+      throw new Error('Expected consistency report body to be a JSON string');
+    }
+    const report = JSON.parse(lastPutInput.Body) as {
+      invariants: Array<{
+        name: string;
+        status?: string;
+        violated: boolean | null;
+        violationCount: number | null;
+        error?: string;
+      }>;
+      autoFixes: Array<{
+        name: string;
+        status?: string;
+        error?: string;
+      }>;
+      summary: {
+        failedChecks: number;
+        totalViolations: number;
+      };
+    };
+
+    const webhookResult = report.invariants.find(
+      (inv) => inv.name === 'WEBHOOK_TASK_REFERENCE',
+    );
+    expect(webhookResult).toEqual(
+      expect.objectContaining({
+        name: 'WEBHOOK_TASK_REFERENCE',
+        status: 'check failed',
+        violated: null,
+        violationCount: null,
+      }),
+    );
+    expect(webhookResult?.error).toContain('WebhookDeliveryStatus');
+
+    const stuckFixResult = report.autoFixes.find(
+      (fix) => fix.name === 'STUCK_SCHEDULING',
+    );
+    expect(stuckFixResult).toEqual(
+      expect.objectContaining({
+        name: 'STUCK_SCHEDULING',
+        status: 'check failed',
+      }),
+    );
+    expect(stuckFixResult?.error).toContain('updatedAt');
+
+    expect(report.summary.failedChecks).toBe(2);
+    expect(report.summary.totalViolations).toBe(0);
+  });
+
+  it('should use valid schema enum and column names in invariant and safe-fix queries', () => {
+    expect(SYSTEM_INVARIANTS.WEBHOOK_TASK_REFERENCE.query).toContain(
+      "status = 'DELIVERED'",
+    );
+    expect(SYSTEM_INVARIANTS.WEBHOOK_TASK_REFERENCE.query).not.toContain(
+      "status = 'COMPLETED'",
+    );
+
+    expect(SAFE_FIXES.STUCK_SCHEDULING.query).toContain('"submittedAt"');
+    expect(SAFE_FIXES.STUCK_SCHEDULING.query).not.toContain('"updatedAt"');
   });
 });
