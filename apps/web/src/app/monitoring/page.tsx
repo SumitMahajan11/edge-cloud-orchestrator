@@ -64,6 +64,7 @@ import {
   useCircuitBreakers,
   CircuitBreakerState,
 } from "@/hooks/useCircuitBreakers";
+import { useAuth } from "@/context/AuthContext";
 
 // TODO: replace MOCK_TRACES with real trace API once available
 const MOCK_TRACES = [
@@ -103,6 +104,9 @@ const MonitoringTabsTrigger = TabsTrigger;
 
 export default function MonitoringPage() {
   const router = useRouter();
+  const { user } = useAuth();
+  const isViewer = user?.role?.toUpperCase() === "VIEWER";
+  const canViewCircuitBreakers = Boolean(user) && !isViewer;
   const { data: metrics, error: metricsError } = useSystemMetrics();
   const { data: nodes = [], error: nodesError } = useNodes();
   const [searchQuery, setSearchQuery] = useState("");
@@ -132,7 +136,7 @@ export default function MonitoringPage() {
     isLoading: isResilienceLoading,
     resetBreaker,
     isResetting,
-  } = useCircuitBreakers();
+  } = useCircuitBreakers({ enabled: canViewCircuitBreakers });
 
   const [resetConfirmOpen, setResetConfirmOpen] = useState<{
     open: boolean;
@@ -835,29 +839,36 @@ export default function MonitoringPage() {
             )}
           </div>
 
-          <div className="grid gap-4">
-            {filteredBreakers.length === 0 && !isResilienceLoading && (
-              <div className="py-12 text-center border border-dashed rounded-lg">
-                <ShieldAlert className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                <p className="text-muted-foreground">
-                  No active circuit breakers detected
-                </p>
-              </div>
-            )}
+          {isViewer ? (
+            <div className="py-12 text-center border border-dashed rounded-lg">
+              <Lock className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
+              <p className="text-muted-foreground">Requires higher role</p>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {filteredBreakers.length === 0 && !isResilienceLoading && (
+                <div className="py-12 text-center border border-dashed rounded-lg">
+                  <ShieldAlert className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
+                  <p className="text-muted-foreground">
+                    No active circuit breakers detected
+                  </p>
+                </div>
+              )}
 
-            {filteredBreakers.map((breaker) => (
-              <CircuitBreakerCard
-                key={breaker.name}
-                breaker={breaker}
-                onReset={() =>
-                  setResetConfirmOpen({ open: true, name: breaker.name })
-                }
-              />
-            ))}
-          </div>
+              {filteredBreakers.map((breaker) => (
+                <CircuitBreakerCard
+                  key={breaker.name}
+                  breaker={breaker}
+                  onReset={() =>
+                    setResetConfirmOpen({ open: true, name: breaker.name })
+                  }
+                />
+              ))}
+            </div>
+          )}
 
           {/* Reset Confirmation Modal */}
-          {resetConfirmOpen.open && (
+          {!isViewer && resetConfirmOpen.open && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
