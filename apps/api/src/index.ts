@@ -18,6 +18,7 @@ import {
   GracefulShutdown,
   HealthCheck,
   RedisFactory,
+  getSafeRedisUrlLogMeta,
   API_CONSTANTS,
 } from '@edgecloud/shared-kernel';
 initTelemetry('orchestrator-api');
@@ -918,7 +919,12 @@ export async function init(overrides: any = {}) {
   const forceMockRedis = env.FORCE_MOCK_REDIS;
 
   logger.info(
-    { redisUrl, redisSentinels, forceMockRedis, forceMock },
+    {
+      ...getSafeRedisUrlLogMeta(redisUrl),
+      redisSentinelsSet: Boolean(redisSentinels),
+      forceMockRedis,
+      forceMock,
+    },
     'Redis/DB configuration detection',
   );
 

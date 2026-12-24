@@ -165,6 +165,10 @@ export type {
 } from "./utils/validation.js";
 export { validateRequiredSecrets } from "./utils/secrets-validation.js";
 export { RedisFactory } from "./utils/redis-factory.js";
+export {
+  extractUrlHostname,
+  getSafeRedisUrlLogMeta,
+} from "./utils/url-sanitize.js";
 
 // Secrets Management
 export type { SecretManager } from "./secrets/SecretManager.js";
