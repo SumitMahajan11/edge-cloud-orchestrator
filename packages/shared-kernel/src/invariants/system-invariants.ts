@@ -98,20 +98,18 @@ export const SYSTEM_INVARIANTS = {
 export const SAFE_FIXES = {
   STUCK_SCHEDULING: {
     name: "STUCK_SCHEDULING",
-    description: "Tasks stuck in SCHEDULED status for > 10 minutes.",
+    description:
+      "Report-only: tasks in SCHEDULED status whose submittedAt is > 10 minutes ago (tasks table has no column recording when a task entered SCHEDULED).",
+    reportOnly: true,
     query: `
       SELECT id FROM tasks
       WHERE status = 'SCHEDULED'
       AND "submittedAt" < NOW() - INTERVAL '10 minutes'
     `,
-    fix: async (prisma: any, ids: string[]) => {
-      return prisma.task.updateMany({
-        where: { id: { in: ids } },
-        data: {
-          status: "PENDING",
-          reason: "Reset from stuck scheduling state",
-        },
-      });
+    fix: async (_prisma: any, _ids: string[]) => {
+      // Intentionally a no-op: no column records when a task entered SCHEDULED,
+      // so resetting by submittedAt could corrupt old tasks that were just scheduled.
+      return { count: 0 };
     },
   },
   GHOST_NODES: {

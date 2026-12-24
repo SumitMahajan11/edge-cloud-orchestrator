@@ -166,6 +166,20 @@ export class ConsistencyCheckerJob {
           const toFix: any[] = await this.prisma.$queryRawUnsafe(fix.query);
           if (toFix.length > 0) {
             const ids = toFix.map((item) => item.id);
+            if ('reportOnly' in fix && fix.reportOnly) {
+              this.logger.warn(
+                { fix: fix.name, count: ids.length, ids },
+                'Report-only check matched rows; no data modified',
+              );
+              results.autoFixes.push({
+                name: fix.name,
+                status: 'REPORT_ONLY',
+                reportedCount: ids.length,
+                fixedCount: 0,
+                ids,
+              });
+              continue;
+            }
             this.logger.info(
               { fix: fix.name, count: ids.length },
               'Applying auto-fix',

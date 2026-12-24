@@ -74,8 +74,8 @@ describe('ConsistencyCheckerJob', () => {
     );
   });
 
-  it('should apply safe fixes for stuck tasks', async () => {
-    // Mock stuck tasks for STUCK_SCHEDULING fix
+  it('should treat STUCK_SCHEDULING as report-only and not modify tasks', async () => {
+    // Mock stuck tasks for STUCK_SCHEDULING check
     prisma.$queryRawUnsafe.mockImplementation((query: string) => {
       if (
         query.includes("status = 'SCHEDULED'") &&
@@ -86,23 +86,41 @@ describe('ConsistencyCheckerJob', () => {
       return Promise.resolve([]);
     });
 
-    prisma.task.updateMany.mockResolvedValue({ count: 1 });
-
     await job.run();
 
-    // Verify fix was applied
-    expect(prisma.task.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: { in: ['task-stuck'] } },
-        data: expect.objectContaining({ status: 'PENDING' }),
-      }),
-    );
-
-    // Verify metric emission
-    expect(metrics.consistencyAutoFixesTotal.labels).toHaveBeenCalledWith(
+    // Verify no mutation was applied
+    expect(prisma.task.updateMany).not.toHaveBeenCalled();
+    expect(metrics.consistencyAutoFixesTotal.labels).not.toHaveBeenCalledWith(
       'STUCK_SCHEDULING',
       'success',
     );
+
+    const putCalls = vi.mocked(PutObjectCommand).mock.calls;
+    const lastPutInput = putCalls[putCalls.length - 1]?.[0];
+    if (typeof lastPutInput?.Body !== 'string') {
+      throw new Error('Expected consistency report body to be a JSON string');
+    }
+    const report = JSON.parse(lastPutInput.Body) as {
+      autoFixes: Array<{
+        name: string;
+        status?: string;
+        reportedCount?: number;
+        fixedCount?: number;
+        ids?: string[];
+      }>;
+      summary: {
+        fixedCount: number;
+      };
+    };
+
+    expect(report.autoFixes).toContainEqual({
+      name: 'STUCK_SCHEDULING',
+      status: 'REPORT_ONLY',
+      reportedCount: 1,
+      fixedCount: 0,
+      ids: ['task-stuck'],
+    });
+    expect(report.summary.fixedCount).toBe(0);
   });
 
   it('should handle offline nodes and reassign tasks', async () => {
@@ -232,6 +250,7 @@ describe('ConsistencyCheckerJob', () => {
       "status = 'COMPLETED'",
     );
 
+    expect(SAFE_FIXES.STUCK_SCHEDULING.reportOnly).toBe(true);
     expect(SAFE_FIXES.STUCK_SCHEDULING.query).toContain('"submittedAt"');
     expect(SAFE_FIXES.STUCK_SCHEDULING.query).not.toContain('"updatedAt"');
   });
