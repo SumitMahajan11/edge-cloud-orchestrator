@@ -53,7 +53,7 @@ export function useCreateWorkflow() {
   return useMutation({
     mutationFn: async (workflowData: any) => {
       const { data, error } = await postV2Workflows({
-        body: workflowData as any,
+        body: workflowData,
       });
       if (error) {throw error;}
       return data;

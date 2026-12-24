@@ -244,7 +244,7 @@ export class AIAnomalyDetector {
       this.emit("baseline.updated", baseline);
     }
 
-    return baseline as AnomalyBaseline;
+    return baseline;
   }
 
   /**

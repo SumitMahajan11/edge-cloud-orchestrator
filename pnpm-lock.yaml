@@ -349,6 +349,9 @@ importers:
       '@edgecloud/shared-kernel':
         specifier: workspace:*
         version: link:../../packages/shared-kernel
+      dotenv:
+        specifier: ^16.4.5
+        version: 16.6.1
       fastify:
         specifier: ^4.24.0
         version: 4.29.1

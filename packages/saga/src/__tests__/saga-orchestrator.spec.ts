@@ -365,7 +365,7 @@ describe("SagaOrchestrator", () => {
         stepName: "step1",
         reason: "already_executed",
       });
-      expect(stepDef.steps[0]!.execute).not.toHaveBeenCalled();
+      expect(stepDef.steps[0].execute).not.toHaveBeenCalled();
     });
   });
 

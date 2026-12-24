@@ -57,7 +57,7 @@ async function run() {
     process.exit(1);
   }
 
-  const loginData = (await loginRes.json()) as any;
+  const loginData = (await loginRes.json());
   const token = loginData.token || loginData.accessToken;
   console.log('Login successful! Auth Token obtained.');
 
@@ -171,7 +171,7 @@ async function run() {
       continue;
     }
 
-    const node = (await res.json()) as any;
+    const node = (await res.json());
     console.log(`Created node ${node.id} (${node.name})`);
     createdNodes.push({ ...node, targetStatus });
 
@@ -382,7 +382,7 @@ async function run() {
       console.error(`Workflow creation failed:`, res.status, await res.text());
       continue;
     }
-    const createdWf = (await res.json()) as any;
+    const createdWf = (await res.json());
     console.log(`Created workflow ${createdWf.id} (${createdWf.name})`);
 
     // Execute workflow to create executions
@@ -441,7 +441,7 @@ async function run() {
     if (!res.ok) {
       console.error(`Task creation failed:`, res.status, await res.text());
     } else {
-      const task = (await res.json()) as any;
+      const task = (await res.json());
       console.log(`Created task ${task.id} (${task.name})`);
     }
   }

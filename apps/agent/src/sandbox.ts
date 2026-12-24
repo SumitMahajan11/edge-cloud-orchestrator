@@ -118,7 +118,7 @@ export class DockerSandbox {
 
       // 7. Monitor container with timeout
       const executionPromise = (async (): Promise<ExecutionResult> => {
-        const stream = await container!.logs({
+        const stream = await container.logs({
           stdout: true,
           stderr: true,
           follow: true,
@@ -137,7 +137,7 @@ export class DockerSandbox {
           } as any,
         );
 
-        const waitResult = await container!.wait();
+        const waitResult = await container.wait();
 
         return {
           taskId: payload.taskId,

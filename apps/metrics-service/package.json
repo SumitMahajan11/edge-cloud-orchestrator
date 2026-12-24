@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@edgecloud/shared-kernel": "workspace:*",
+    "dotenv": "^16.4.5",
     "fastify": "^4.24.0",
     "prom-client": "^15.0.0",
     "pino": "^8.16.0",

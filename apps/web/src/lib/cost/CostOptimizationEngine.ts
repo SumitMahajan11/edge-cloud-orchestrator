@@ -192,7 +192,7 @@ export class CostOptimizationEngine {
       this.config.pricingModels.find((p) => p.region === region) ||
       this.config.pricingModels[0] ||
       DEFAULT_PRICING[0];
-    return pricing as PricingModel;
+    return pricing;
   }
 
   /**

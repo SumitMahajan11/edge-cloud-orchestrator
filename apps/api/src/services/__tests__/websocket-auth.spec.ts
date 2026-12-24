@@ -25,7 +25,7 @@ describe('WebSocketManager Authentication', () => {
       error: vi.fn(),
       debug: vi.fn(),
     };
-    wsManager = new WebSocketManager(mockLogger as any);
+    wsManager = new WebSocketManager(mockLogger);
   });
 
   const signToken = (payload: object, options: jwt.SignOptions = {}) => {

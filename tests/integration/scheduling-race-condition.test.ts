@@ -18,7 +18,7 @@ describe("Scheduling Race Condition", () => {
     const { createMockRedis } =
       await import("../../apps/api/src/initializers/mock-redis");
     const logger = pino({ level: "silent" });
-    redis = createMockRedis(logger) as any;
+    redis = createMockRedis(logger);
     const wsManager = {} as any; // Mock
 
     scheduler = new TaskScheduler(prisma, redis, wsManager, logger);

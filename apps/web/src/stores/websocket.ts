@@ -121,7 +121,7 @@ function processBatch() {
 
   useWsStore.setState({
     eventStream: next,
-    lastEventAt: lastEvent!.receivedAt,
+    lastEventAt: lastEvent.receivedAt,
   });
 }
 

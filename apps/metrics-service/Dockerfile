@@ -1,30 +1,25 @@
-FROM node:18-alpine AS builder
-
+FROM node:22-alpine AS builder
+RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
-# Copy root configurations
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
-# Copy packages if needed (none for this simple service yet)
-# COPY packages ./packages
+COPY . .
 
-# Copy metrics-service
-COPY apps/metrics-service ./apps/metrics-service
+RUN pnpm install --filter=@edgecloud/metrics-service... --filter=@edgecloud/api --no-frozen-lockfile --ignore-scripts && \
+    cd apps/api && pnpm exec prisma generate && cd /app && \
+    pnpm --filter "@edgecloud/metrics-service..." build && \
+    pnpm --filter=@edgecloud/metrics-service --prod deploy /deploy
 
-# Install dependencies (only what's needed for metrics-service)
-RUN npm install -g pnpm && \
-    pnpm install --filter @edgecloud/metrics-service...
-
-# Build the service
-RUN pnpm --filter @edgecloud/metrics-service build
-
-FROM node:18-alpine
-
+FROM node:22-alpine AS runner
+RUN apk add --no-cache openssl
 WORKDIR /app
 
-COPY --from=builder /app/apps/metrics-service/package.json ./
-COPY --from=builder /app/apps/metrics-service/dist ./dist
-COPY --from=builder /app/apps/metrics-service/node_modules ./node_modules
+ENV NODE_ENV=production
+
+COPY --chown=node:node --from=builder /deploy ./
+
+USER node
 
 EXPOSE 3005
 
