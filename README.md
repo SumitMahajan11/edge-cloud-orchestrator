@@ -125,6 +125,7 @@ The following items are out of scope or remain known limitations in the final ve
 - **#102 Docker image sizes** (remains open): API image size target not met (#102; original target 200 MB). Latest CI-measured runner sizes (CD run `50584331967`, 2026-12-20): `api` **273 MB** (regression guard 330 MB), `agent` **12 MB** (regression guard 20 MB).
 - **Production ML**: Production ML uses a mock predictor and mock bandit.
 - **`STUCK_SCHEDULING` check**: Report-only; `tasks` has no column recording when a task entered `SCHEDULED`, so `STUCK_SCHEDULING` logs/reports matching rows without modifying data.
+- **Agent execution & heartbeat**: Rust agent mocks Docker execution; Node agent heartbeat works only outside production.
 - **ESLint warnings**: 0 errors, ~2,135–2,206 warnings remain across the monorepo (gated by `--max-warnings=2207`).
 - **Semgrep SAST**: Pre-existing findings remain (631 blocking findings on `main`; 598 after the `task-service` TLS fix).
 
